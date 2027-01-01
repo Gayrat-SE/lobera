@@ -18,16 +18,29 @@ const JOINTS = {
 function clean(photo, name) { // ball, grass and lights belong to the old picture, not to the wolf
   return sheet(1536, 1024, x => {
     x.drawImage(photo, 0, 0); x.globalCompositeOperation = "destination-out";
-    if (name === "leap") { x.beginPath(); x.arc(1232, 805, 152, 0, TAU); x.fill(); x.fillRect(1213, 440, 323, 584); }
+    if (name === "leap") { x.beginPath(); x.arc(1232, 805, 152, 0, TAU); x.fill(); x.fillRect(1213, 440, 323, 584); x.fillRect(0, 862, 1536, 162); x.fillRect(0, 760, 330, 264); }
     if (name === "ready") { x.fillRect(985, 0, 551, 236); path(x, [[1030,600],[1150,540],[1290,420],[1290,760],[1030,760]]); x.fill(); x.beginPath(); x.arc(1163, 475, 30, 0, TAU); x.fill(); }
-    if (name === "sad") { x.fillRect(1120, 0, 416, 360); }
+    if (name === "sad") { path(x, [[905,0],[905,62],[936,110],[954,152],[962,162],[969,143],[981,165],[992,190],[995,221],[1010,225],[1033,230],[1060,243],[1087,263],[1110,290],[1130,323],[1139,357],[1140,420],[1536,420],[1536,0]]); x.fill(); } // the cloud and its light
     if (name === "run" || name === "trot") return;
     const d = x.getImageData(0, 0, 1536, 1024), p = d.data;
     for (let i = 0; i < p.length; i += 4) { const [r, g, b, a] = [p[i], p[i + 1], p[i + 2], p[i + 3]]; if (!a) continue; const green = g - Math.max(r, b), px = (i / 4) % 1536;
       if (green > 4) { const grey = r * .5 + b * .5; if (name === "ready" && px < 640 && a > 200) { const v = Math.min(grey + 20, 175); p[i] = v; p[i + 1] = v - 3; p[i + 2] = v - 6; } else { p[i + 1] = grey; p[i + 3] = a * clamp(1 - (green - 4) / 16, 0, 1); } } 
       else if (name !== "sad" && a < 235 && (i / 4 / 1536) > 560) p[i + 3] = a < 150 ? 0 : a; }
-    x.putImageData(d, 0, 0);
+    alone(d); x.putImageData(d, 0, 0);
+    if (name === "ready") { // the ball left a grey arc on his tail: fur from beside it covers it
+      const fur = sheet(1536, 1024, c => c.drawImage(x.canvas, 0, 0)); x.globalCompositeOperation = "source-atop";
+      for (let n = 0; n < 2; n++) for (const [a, b] of [[395,690],[405,735],[420,655],[450,770],[440,700],[470,735],[460,640],[500,620],[500,680],[520,740],[500,780],[540,650],[540,700]]) { const r = 46, sx = n ? 335 : 350, sy = 690 + (a * 7 + b * 3) % 40;
+        x.drawImage(sheet(r * 2, r * 2, c => { const g = c.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(.4, "#000"); g.addColorStop(1, "#0000"); c.fillStyle = g; c.fillRect(0, 0, r * 2, r * 2); c.globalCompositeOperation = "source-in"; c.drawImage(fur, r - sx, r - sy); }), a - r, b - r); }
+    }
   });
+}
+/** Keeps the wolf and drops every speck that does not touch him. */
+function alone({ width: w, height: h, data: p }) {
+  const seen = new Uint8Array(w * h), st = [(h / 2 | 0) * w + 760];
+  while (p[st[0] * 4 + 3] < 200) st[0]--;
+  seen[st[0]] = 1;
+  while (st.length) { const j = st.pop(); for (const q of [j - 1, j + 1, j - w, j + w]) if (q >= 0 && q < w * h && !seen[q] && p[q * 4 + 3] > 24) { seen[q] = 1; st.push(q); } }
+  for (let i = 0; i < w * h; i++) if (!seen[i] && !(seen[i - 1] || seen[i + 1] || seen[i - w] || seen[i + w])) p[i * 4 + 3] = 0;
 }
 const POSES = {
   run(t) { const g = .5 - .5 * Math.cos(t * TAU), s = Math.sin(t * TAU), up = Math.max(s, 0), dn = Math.max(-s, 0);
