@@ -145,7 +145,8 @@ export class Table {
   constructor(eater) {
     Object.assign(this, { eater, bits: [], start: 0, kind: null, level: 1, full: 1, bitten: 9, eaten: 0, tip: [985, 452], want: null, last: 0, look: 0, after: 9, joy: 9 });
     const c = eater.canvas, where = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 1536, (e.clientY - b.top) / b.height * 1024]; };
-    c.style.touchAction = "none";
+    c.style.touchAction = "pan-y"; // A finger beside the spoon scrolls the page; on the spoon it holds the spoon.
+    c.addEventListener("touchstart", e => { if (this.grab) e.preventDefault(); }, { passive: false });
     c.addEventListener("pointerdown", e => { const p = where(e); if (this.kind === "c" && p[0] > 860 && p[1] > 300 && p[1] < 760) { c.setPointerCapture(e.pointerId); this.grab = [this.tip[0] - p[0], this.tip[1] - p[1]]; this.want = this.tip; this.from = p; this.letGo = 0; } });
     c.addEventListener("pointermove", e => { if (!this.grab) return; const p = where(e); this.want = [Math.min(Math.max(p[0] + this.grab[0], 905), 1130), Math.min(Math.max(p[1] + this.grab[1], 400), 612)]; });
     for (const n of ["pointerup", "pointercancel"]) c.addEventListener(n, () => { if (!this.grab) return; this.grab = null; this.letGo = .35; // a quick flick still arrives, and a plain press feeds him too

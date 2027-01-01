@@ -14,6 +14,8 @@ function speak(l) {
   document.title = say("title");
   for (const e of marked) e.textContent = say(e.dataset.t);
   for (const b of all("button[lang]")) b.setAttribute("aria-pressed", b.lang === l);
+  $("lang").dataset.l = l; $("lang").lastElementChild.textContent = l.toUpperCase();
+  $("lang").setAttribute("aria-label", "Language: " + document.querySelector(`button[lang=${l}]`).textContent);
   for (const i of all("[data-shot]")) i.src = `img/${l}-${i.dataset.shot}.avif`;
   if (!matchMedia("(hover: hover)").matches) $("hint").textContent = say("tap");
   // Nobody can install a Mac app on a phone, so there the button sends the page to the Mac instead.
@@ -30,9 +32,13 @@ for (const a of all("a.get[href$='.dmg']")) if (!isMac) a.onclick = async e => {
   } catch (error) { if (error.name !== "AbortError") location.href = a.href; }
 };
 for (const b of all("button[lang]")) b.onclick = () => {
-  speak(b.lang);
+  speak(b.lang); tongues(false); $("lang").focus({ preventScroll: true });
   history.replaceState(null, "", "?lang=" + b.lang + location.hash);
 };
+
+function tongues(open) { $("tongues").hidden = !open; $("lang").setAttribute("aria-expanded", open); }
+$("lang").onclick = () => tongues($("tongues").hidden);
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".langs")) tongues(false); });
 
 /* The notch: what the visitor chose, else what this part of the day shows. */
 function draw() {
@@ -45,6 +51,7 @@ function draw() {
   for (const s of all(".scene")) { s.classList.toggle("on", s.dataset.scene === scene); s.inert = s.dataset.scene !== scene; }
   const running = timer.end || timer.done;
   $("head").firstElementChild.src = `img/h-${timer.done ? "06" : timer.end ? "05" : stop.dataset.head}.avif`;
+  $("sleeps").hidden = running || stop.dataset.head !== "02";
   if (scene === "pet") setTable($("petbowl"), 620);
   run();
   $("beside").textContent = running ? clock() : stop.dataset.beside ?? "";
@@ -63,18 +70,37 @@ document.addEventListener("click", e => {
 $("head").onclick = () => choose("pet");
 notch.addEventListener("pointerenter", e => { clearTimeout(leaving); if (e.pointerType === "mouse" && !chosen && !stop.dataset.play) leaving = setTimeout(choose, 120, "pet"); });
 notch.addEventListener("pointerleave", e => { clearTimeout(leaving); if (e.pointerType === "mouse" && chosen && !holding()) leaving = setTimeout(choose, chosen === "game" ? 1600 : 500, null); });
-document.addEventListener("pointerdown", e => { if (chosen && !notch.contains(e.target) && !e.target.closest("[data-to]")) choose(null); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && chosen) { choose(null); $("head").focus(); } });
+document.addEventListener("pointerdown", e => { if (chosen && !notch.contains(e.target) && !e.target.closest("[data-to], .langs")) choose(null); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tongues").hidden) { tongues(false); $("lang").focus(); } else if (e.key === "Escape" && chosen) { choose(null); $("head").focus(); } });
 
-const watcher = new IntersectionObserver(seen => {
-  for (const s of seen) if (s.isIntersecting && s.target !== stop) {
-    stop = s.target;
-    document.body.style.setProperty("--sky", stop.dataset.sky);
-    document.body.style.setProperty("--ink", stop.dataset.ink);
-    if (chosen && !holding()) choose(null); else draw();
-  }
-}, { rootMargin: "-55% 0px -45%" });
-for (const s of all("[data-sky]")) watcher.observe(s);
+/* The part of the day in the middle of the window, read from where the page stands: a fast jump cannot leave an old one behind. */
+const parts = all("[data-sky]");
+let looking = false;
+function look() {
+  looking = false;
+  const s = parts.find(s => s.getBoundingClientRect().bottom > innerHeight * .55) ?? parts.at(-1);
+  if (s === stop) return;
+  stop = s;
+  document.body.style.setProperty("--sky", stop.dataset.sky);
+  document.body.style.setProperty("--ink", stop.dataset.ink);
+  if (chosen && !holding()) choose(null); else draw();
+}
+const lookSoon = () => { if (!looking) { looking = true; setTimeout(look, 40); } };
+for (const e of ["scroll", "resize", "load"]) addEventListener(e, lookSoon, { passive: true });
+
+/* A wheel stops anywhere, and then the open notch would cover the wolf. So the page goes on, the way it was going, to where a part begins. */
+let settled = scrollY, resting;
+function settle() {
+  const y = scrollY, down = y > settled, n = parts.findLastIndex(s => s.offsetTop <= y + 1), here = parts[n], next = parts[n + 1];
+  settled = y;
+  if (!next || Math.abs(y - here.offsetTop) < 2) return;
+  const from = here.offsetTop + Math.max(0, here.offsetHeight - innerHeight), to = next.offsetTop; // A part taller than the window is read freely.
+  if (y <= from + 1) return;
+  const gone = (y - from) / (to - from);
+  settled = gone > (down ? .08 : .92) ? to : from;
+  scrollTo({ top: settled, behavior: calm ? "auto" : "smooth" });
+}
+if (matchMedia("(hover: hover)").matches) addEventListener("scroll", () => { clearTimeout(resting); if (innerHeight >= 560) resting = setTimeout(settle, 140); }, { passive: true });
 
 /* Timer */
 const timer = { minutes: 25, left: 1500, end: 0, done: false };
