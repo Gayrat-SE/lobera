@@ -1,17 +1,16 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lobera – MacBook kamerasi yonidagi bo‘ri</title>
-<meta name="description" content="Taymer, eslatma, nusxalar, fayllar va musiqa. Hammasi MacBook kamerasi yonida, oq bo‘ri bilan.">
+<title>Lobera – a wolf in your MacBook’s notch</title>
+<meta name="description" content="Timer, notes, clipboard history, files, music and a white wolf pup, all in your MacBook’s notch.">
 <link rel="icon" href="img/favicon.png">
 <style>
 :root { --amber: #F2A51E; --ink: #1A1206; --card: #141518; --text: #ECE9E8; --dim: #A9A9AF; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
 body { background: var(--amber); color: var(--ink); font: 18px/1.55 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
-html[lang=uz] [data-en], html[lang=en] [data-uz] { display: none; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; }
@@ -53,86 +52,122 @@ h2 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 800; }
 .install .small { color: var(--dim); }
 footer { padding: 28px 0 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 15px; border-top: 2px solid #1a120622; }
 footer img { width: 40px; }
-.lang { margin-left: auto; background: none; text-decoration: underline; padding: 8px; }
+.lang { margin-left: auto; font: inherit; color: inherit; background: #0000001a; border: 0; border-radius: 99px; padding: 9px 14px; }
+.more { padding: 96px 0 0; }
+.more ul { list-style: none; padding: 0; margin-top: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; }
+.more h3 { font-size: 22px; font-weight: 800; }
+.give { background: #000; color: var(--text); border-radius: 28px; padding: 32px 40px; margin-bottom: 72px; display: flex; align-items: center; gap: 36px; }
+.give img { width: 210px; }
+.give h2 { font-size: 30px; }
+.give p { margin: 10px 0 20px; color: var(--dim); }
+.give .get { background: var(--amber); color: var(--ink); }
+.give .get:hover { background: #FFC75A; }
 
-@media (max-width: 820px) { .pack { grid-template-columns: 1fr 1fr; } .facts { grid-template-columns: 1fr; gap: 48px; } .tabs { margin-top: 14px; } .tabs button { padding: 9px 13px; font-size: 16px; } }
+@media (max-width: 820px) { .pack { grid-template-columns: 1fr 1fr; } .facts, .more ul { grid-template-columns: 1fr; } .facts { gap: 48px; } .give { flex-direction: column; text-align: center; padding: 28px; } .tabs { margin-top: 14px; } .tabs button { padding: 9px 13px; font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } .panel img { transition: none; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="panel" id="panel">
-    <img class="on" src="img/p-home.avif" alt="Lobera: taymer, musiqa va oxirgi eslatma bitta sahifada" data-page="home">
-    <img src="img/p-timer.avif" alt="Lobera: taymer" data-page="timer">
-    <img src="img/p-notes.avif" alt="Lobera: eslatmalar" data-page="notes">
-    <img src="img/p-clipboard.avif" alt="Lobera: nusxalar tarixi" data-page="clipboard">
-    <img src="img/p-shelf.avif" alt="Lobera: fayl javoni" data-page="shelf">
-    <img src="img/p-music.avif" alt="Lobera: musiqa" data-page="music">
+    <img class="on" src="img/en-home.avif" alt="Lobera: Home" data-page="home">
+    <img src="img/en-timer.avif" alt="Lobera: Timer" data-page="timer">
+    <img src="img/en-notes.avif" alt="Lobera: Notes" data-page="notes">
+    <img src="img/en-clipboard.avif" alt="Lobera: Clipboard" data-page="clipboard">
+    <img src="img/en-shelf.avif" alt="Lobera: File shelf" data-page="shelf">
+    <img src="img/en-music.avif" alt="Lobera: Music" data-page="music">
+    <img src="img/en-pet.avif" alt="Lobera: Wolf" data-page="pet">
+    <img src="img/en-system.avif" alt="Lobera: System" data-page="system">
   </div>
   <div class="tabs" id="tabs">
-    <button aria-pressed="true" data-go="home"><span data-uz>Bosh sahifa</span><span data-en>Home</span></button>
-    <button aria-pressed="false" data-go="timer"><span data-uz>Taymer</span><span data-en>Timer</span></button>
-    <button aria-pressed="false" data-go="notes"><span data-uz>Eslatmalar</span><span data-en>Notes</span></button>
-    <button aria-pressed="false" data-go="clipboard"><span data-uz>Nusxalar</span><span data-en>Clipboard</span></button>
-    <button aria-pressed="false" data-go="shelf"><span data-uz>Fayl javoni</span><span data-en>File shelf</span></button>
-    <button aria-pressed="false" data-go="music"><span data-uz>Musiqa</span><span data-en>Music</span></button>
+    <button aria-pressed="true" data-go="home" data-t="home">Home</button>
+    <button aria-pressed="false" data-go="timer" data-t="timer">Timer</button>
+    <button aria-pressed="false" data-go="notes" data-t="notes">Notes</button>
+    <button aria-pressed="false" data-go="clipboard" data-t="clipboard">Clipboard</button>
+    <button aria-pressed="false" data-go="shelf" data-t="shelf">File shelf</button>
+    <button aria-pressed="false" data-go="music" data-t="music">Music</button>
+    <button aria-pressed="false" data-go="pet" data-t="pet">Wolf</button>
+    <button aria-pressed="false" data-go="system" data-t="system">System</button>
   </div>
   <div class="wrap">
-    <h1><span data-uz>Kamera yonida bo‘ri yashaydi</span><span data-en>A wolf lives in your notch</span></h1>
-    <p class="lead"><span data-uz>Sichqonchani MacBook kamerasi yoniga olib boring: taymer, eslatmalar, nusxalar, fayllar va musiqa shu yerda ochiladi.</span><span data-en>Move the pointer to your MacBook’s camera. Your timer, notes, clipboard, files and music open right there.</span></p>
-    <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.0.0/Lobera-1.0.0.dmg"><span data-uz>Mac uchun yuklab olish</span><span data-en>Download for Mac</span></a>
-    <p class="small"><span data-uz>1.0.0 versiya, 18 MB. macOS 14 yoki yangiroq, Apple chipli MacBook.</span><span data-en>Version 1.0.0, 18 MB. macOS 14 or later, MacBook with an Apple chip. The app itself is in Uzbek for now.</span></p>
+    <h1 data-t="h1">A wolf lives in your notch</h1>
+    <p class="lead" data-t="lead">Move the pointer to your MacBook’s camera. Your timer, notes, clipboard, files and music open right there.</p>
+    <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.1.0/Lobera-1.1.0.dmg" data-t="get">Download for Mac</a>
+    <p class="small" data-t="needs">Version 1.1.0, 19 MB. macOS 14 or later, MacBook with an Apple chip. In English, Uzbek, Russian, Spanish and Italian.</p>
   </div>
 </header>
 
 <section class="moods"><div class="wrap">
-  <h2><span data-uz>U nima bo‘layotganini biladi</span><span data-en>He knows what’s going on</span></h2>
-  <p><span data-uz>Bo‘ri taymeringiz, musiqangiz va Mac holatiga qarab o‘zgaradi. Yuguradi, raqsga tushadi, uvlaydi. Ustiga bossangiz, javob beradi.</span><span data-en>The wolf changes with your timer, your music and your Mac. He runs, dances and howls. Click him and he answers.</span></p>
+  <h2 data-t="knows">He knows what’s going on</h2>
+  <p data-t="knows2">The wolf changes with your timer, your music and your Mac. He runs, dances and howls. Click him and he answers.</p>
   <div class="pack">
-    <figure><img loading="lazy" src="img/w-05.avif" alt=""><figcaption><span data-uz>Taymer ketyapti</span><span data-en>Timer running</span></figcaption></figure>
-    <figure><img loading="lazy" src="img/w-10.avif" alt=""><figcaption><span data-uz>Oxirgi daqiqa</span><span data-en>Last minute</span></figcaption></figure>
-    <figure><img loading="lazy" src="img/w-06.avif" alt=""><figcaption><span data-uz>Vaqt tugadi</span><span data-en>Time’s up</span></figcaption></figure>
-    <figure><img loading="lazy" src="img/w-07.avif" alt=""><figcaption><span data-uz>Musiqa chalinyapti</span><span data-en>Music playing</span></figcaption></figure>
-    <figure><img loading="lazy" src="img/w-12.avif" alt=""><figcaption><span data-uz>Batareya kam</span><span data-en>Battery low</span></figcaption></figure>
-    <figure><img loading="lazy" src="img/w-13.avif" alt=""><figcaption><span data-uz>Quvvat olyapti</span><span data-en>Charging</span></figcaption></figure>
-    <figure><img loading="lazy" src="img/w-18.avif" alt=""><figcaption><span data-uz>Mac qizib ketdi</span><span data-en>Mac too hot</span></figcaption></figure>
-    <figure><img loading="lazy" src="img/w-02.avif" alt=""><figcaption><span data-uz>Yarim tun</span><span data-en>Late at night</span></figcaption></figure>
+    <figure><img loading="lazy" src="img/w-05.avif" alt=""><figcaption data-t="m1">Timer running</figcaption></figure>
+    <figure><img loading="lazy" src="img/w-10.avif" alt=""><figcaption data-t="m2">Last minute</figcaption></figure>
+    <figure><img loading="lazy" src="img/w-15.avif" alt=""><figcaption data-t="m3">Time for plov</figcaption></figure>
+    <figure><img loading="lazy" src="img/w-07.avif" alt=""><figcaption data-t="m4">Music playing</figcaption></figure>
+    <figure><img loading="lazy" src="img/w-12.avif" alt=""><figcaption data-t="m5">Battery low</figcaption></figure>
+    <figure><img loading="lazy" src="img/w-13.avif" alt=""><figcaption data-t="m6">Charging</figcaption></figure>
+    <figure><img loading="lazy" src="img/w-18.avif" alt=""><figcaption data-t="m7">Mac too hot</figcaption></figure>
+    <figure><img loading="lazy" src="img/w-02.avif" alt=""><figcaption data-t="m8">Late at night</figcaption></figure>
   </div>
 </div></section>
 
+<section class="wrap more">
+  <h2 data-t="more">Feed him, play with him, work with him</h2>
+  <ul>
+    <li><h3 data-t="f1">He gets hungry</h3><p data-t="f1b">Feed him and play ball. Every day you work with the timer adds to your streak and his level.</p></li>
+    <li><h3 data-t="f2">He watches the heat</h3><p data-t="f2b">Choose a temperature. When your Mac goes above it, the degrees show beside the camera.</p></li>
+    <li><h3 data-t="f3">He remembers meetings</h3><p data-t="f3b">He tells you 5, 10 or 15 minutes before, from your Mac’s calendar.</p></li>
+    <li><h3 data-t="f4">He wears your color</h3><p data-t="f4b">Yellow, burgundy, blue, green, pink or purple.</p></li>
+  </ul>
+</section>
+
 <section class="wrap facts">
   <div>
-    <h2 style="margin-bottom:32px"><span data-uz>Hammasi Mac’ingizda qoladi</span><span data-en>It all stays on your Mac</span></h2>
+    <h2 style="margin-bottom:32px" data-t="stays">It all stays on your Mac</h2>
     <dl>
-      <div><dt><span data-uz>Hisob kerak emas</span><span data-en>No account</span></dt><dd><span data-uz>Eslatmalar, fayllar va nusxalar internetga yuborilmaydi.</span><span data-en>Notes, files and clipboard history are never sent anywhere.</span></dd></div>
-      <div><dt><span data-uz>Nusxalar tarixini o‘zingiz yoqasiz</span><span data-en>Clipboard history is off until you turn it on</span></dt><dd><span data-uz>Parol menejerlari maxfiy deb belgilagan nusxalar olinmaydi.</span><span data-en>Copies that password managers mark as secret are skipped.</span></dd></div>
-      <div><dt><span data-uz>Batareyani tejaydi</span><span data-en>Light on battery</span></dt><dd><span data-uz>Yopiq turganda protsessorning taxminan 1 foizini ishlatadi (M1 Pro’da o‘lchangan).</span><span data-en>Uses about 1% of one processor core while closed, measured on an M1 Pro.</span></dd></div>
+      <div><dt data-t="p1">No account</dt><dd data-t="p1b">Notes, files, meetings and clipboard history are never sent anywhere.</dd></div>
+      <div><dt data-t="p2">Clipboard history is off until you turn it on</dt><dd data-t="p2b">Copies that password managers mark as secret are skipped.</dd></div>
+      <div><dt data-t="p3">Light on battery</dt><dd data-t="p3b">Uses about 1% of one processor core while closed, measured on an M1 Pro.</dd></div>
     </dl>
   </div>
   <div class="install" id="install">
-    <h2><span data-uz>O‘rnatish</span><span data-en>Install</span></h2>
+    <h2 data-t="install">Install</h2>
     <ol>
-      <li><span data-uz>Yuklab olingan faylni oching va Lobera’ni Applications papkasiga torting.</span><span data-en>Open the download and drag Lobera to Applications.</span></li>
-      <li><span data-uz>Applications papkasidan Lobera’ni oching.</span><span data-en>Open Lobera from Applications.</span></li>
+      <li data-t="i1">Open the download and drag Lobera to Applications.</li>
+      <li data-t="i2">Open Lobera from Applications.</li>
       <!--unsigned-->
-      <li><span data-uz>Mac ilovani tekshira olmaganini aytsa, oynani yoping. System Settings → Privacy &amp; Security bo‘limida “Open Anyway”ni bosing. Bu bir marta kerak, chunki ilova hali Apple tekshiruvidan o‘tmagan.</span><span data-en>If your Mac says it can’t check the app, close the message, then click “Open Anyway” in System Settings → Privacy &amp; Security. You do this once, because Apple hasn’t checked the app yet.</span></li>
+      <li data-t="i3">If your Mac says it can’t check the app, close the message, then click “Open Anyway” in System Settings → Privacy &amp; Security. You do this after installing each version, because Apple hasn’t checked the app yet.</li>
       <!--/unsigned-->
     </ol>
-    <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.0.0/Lobera-1.0.0.dmg"><span data-uz>Yuklab olish</span><span data-en>Download</span></a>
+    <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.1.0/Lobera-1.1.0.dmg" data-t="dl">Download</a>
   </div>
 </section>
 
+
 <footer class="wrap">
   <img src="img/icon.png" alt="">
-  <span>Lobera 1.0.0</span>
-  <button class="lang" id="lang"><span data-uz lang="en">English</span><span data-en lang="uz">O‘zbekcha</span></button>
+  <span>Lobera 1.1.0</span>
+  <select class="lang" id="lang" aria-label="Language">
+    <option value="en">English</option><option value="uz">O‘zbekcha</option><option value="ru">Русский</option><option value="es">Español</option><option value="it">Italiano</option>
+  </select>
 </footer>
 <script>
-const root = document.documentElement;
-const titles = { uz: document.title, en: "Lobera – a wolf in your MacBook’s notch" };
-function speak(l) { root.lang = l; document.title = titles[l]; }
-speak(new URLSearchParams(location.search).get("lang") === "en" || !/^uz/.test(navigator.language) && !location.search ? "en" : "uz");
-document.getElementById("lang").onclick = () => speak(root.lang === "uz" ? "en" : "uz");
+// English is in the page itself; the others are here.
+const words = {"uz":{"title":"Lobera – MacBook kamerasi yonidagi bo‘ri","home":"Bosh sahifa","timer":"Taymer","notes":"Eslatmalar","clipboard":"Nusxalar","shelf":"Fayl javoni","music":"Musiqa","pet":"Bo‘ri","system":"Tizim holati","h1":"Kamera yonida bo‘ri yashaydi","lead":"Sichqonchani MacBook kamerasi yoniga olib boring: taymer, eslatmalar, nusxalar, fayllar va musiqa shu yerda ochiladi.","get":"Mac uchun yuklab olish","needs":"1.1.0 versiya, 19 MB. macOS 14 yoki yangiroq, Apple chipli MacBook. O‘zbek, ingliz, rus, ispan va italyan tillarida.","knows":"U nima bo‘layotganini biladi","knows2":"Bo‘ri taymeringiz, musiqangiz va Mac holatiga qarab o‘zgaradi. Yuguradi, raqsga tushadi, uvlaydi. Ustiga bossangiz, javob beradi.","m1":"Taymer ketyapti","m2":"Oxirgi daqiqa","m3":"Osh vaqti","m4":"Musiqa chalinyapti","m5":"Batareya kam","m6":"Quvvat olyapti","m7":"Mac qizib ketdi","m8":"Yarim tun","more":"Boqing, o‘ynang, birga ishlang","f1":"Qorni ochadi","f1b":"Osh bering va to‘p o‘ynang. Taymer bilan ishlagan har kuningiz seriyaga va uning darajasiga qo‘shiladi.","f2":"Haroratni kuzatadi","f2b":"Haroratni o‘zingiz tanlaysiz. Mac undan oshsa, gradus kamera yonida ko‘rinadi.","f3":"Uchrashuvni eslatadi","f3b":"Mac taqvimidan olib, 5, 10 yoki 15 daqiqa oldin aytadi.","f4":"Rangini siz tanlaysiz","f4b":"Sariq, burgundiy, ko‘k, yashil, pushti yoki binafsha.","stays":"Hammasi Mac’ingizda qoladi","p1":"Hisob kerak emas","p1b":"Eslatmalar, fayllar, uchrashuvlar va nusxalar internetga yuborilmaydi.","p2":"Nusxalar tarixini o‘zingiz yoqasiz","p2b":"Parol menejerlari maxfiy deb belgilagan nusxalar olinmaydi.","p3":"Batareyani tejaydi","p3b":"Yopiq turganda bitta protsessor yadrosining taxminan 1 foizini ishlatadi (M1 Pro’da o‘lchangan).","install":"O‘rnatish","i1":"Yuklab olingan faylni oching va Lobera’ni Applications papkasiga torting.","i2":"Applications papkasidan Lobera’ni oching.","i3":"Mac ilovani tekshira olmaganini aytsa, oynani yoping. System Settings → Privacy & Security bo‘limida “Open Anyway”ni bosing. Bu har versiyani o‘rnatganda kerak, chunki ilova hali Apple tekshiruvidan o‘tmagan.","dl":"Yuklab olish","give":"Bo‘riga bir kosa osh oling","giveb":"Lobera bepul. Yoqqan bo‘lsa, rivojlanishiga yordam berishingiz mumkin.","givec":"Yordam berish","lang":"Til"},"ru":{"title":"Lobera – волк в вырезе вашего MacBook","home":"Главная","timer":"Таймер","notes":"Заметки","clipboard":"Буфер обмена","shelf":"Полка файлов","music":"Музыка","pet":"Волк","system":"Система","h1":"В вырезе живёт волк","lead":"Подведите курсор к камере MacBook: таймер, заметки, буфер обмена, файлы и музыка откроются прямо там.","get":"Скачать для Mac","needs":"Версия 1.1.0, 19 MB. macOS 14 или новее, MacBook с чипом Apple. На русском, английском, узбекском, испанском и итальянском.","knows":"Он знает, что происходит","knows2":"Волк меняется вместе с таймером, музыкой и состоянием Mac. Он бегает, танцует и воет. Нажмите на него, и он ответит.","m1":"Таймер идёт","m2":"Последняя минута","m3":"Время плова","m4":"Играет музыка","m5":"Батарея садится","m6":"Заряжается","m7":"Mac перегрелся","m8":"Поздняя ночь","more":"Кормите, играйте, работайте вместе","f1":"Он хочет есть","f1b":"Кормите его и играйте в мяч. Каждый день работы с таймером продлевает вашу серию и повышает его уровень.","f2":"Он следит за нагревом","f2b":"Выберите температуру. Когда Mac нагреется выше, градусы появятся рядом с камерой.","f3":"Он помнит о встречах","f3b":"Предупредит за 5, 10 или 15 минут по календарю вашего Mac.","f4":"Цвет выбираете вы","f4b":"Жёлтый, бордовый, синий, зелёный, розовый или фиолетовый.","stays":"Всё остаётся на вашем Mac","p1":"Без регистрации","p1b":"Заметки, файлы, встречи и буфер обмена никуда не отправляются.","p2":"История буфера выключена, пока вы её не включите","p2b":"То, что менеджеры паролей помечают как секретное, пропускается.","p3":"Бережёт батарею","p3b":"В закрытом виде занимает около 1% одного ядра процессора (измерено на M1 Pro).","install":"Установка","i1":"Откройте загруженный файл и перетащите Lobera в «Программы».","i2":"Откройте Lobera из «Программ».","i3":"Если Mac сообщит, что не может проверить приложение, закройте сообщение и нажмите «Всё равно открыть» в «Системных настройках» → «Конфиденциальность и безопасность». Это нужно после установки каждой версии, потому что Apple ещё не проверяла приложение.","dl":"Скачать","give":"Угостите волка пловом","giveb":"Lobera бесплатна. Если она вам нравится, помогите ей расти.","givec":"Поддержать","lang":"Язык"},"es":{"title":"Lobera – un lobo en el notch de tu MacBook","home":"Inicio","timer":"Temporizador","notes":"Notas","clipboard":"Portapapeles","shelf":"Estante de archivos","music":"Música","pet":"Lobo","system":"Sistema","h1":"En tu notch vive un lobo","lead":"Lleva el puntero a la cámara del MacBook: el temporizador, las notas, el portapapeles, los archivos y la música se abren ahí mismo.","get":"Descargar para Mac","needs":"Versión 1.1.0, 19 MB. macOS 14 o posterior, MacBook con chip de Apple. En español, inglés, uzbeko, ruso e italiano.","knows":"Sabe lo que pasa","knows2":"El lobo cambia con tu temporizador, tu música y tu Mac. Corre, baila y aúlla. Haz clic en él y te responde.","m1":"El tiempo corre","m2":"Último minuto","m3":"Hora del plov","m4":"Suena la música","m5":"Batería baja","m6":"Cargando","m7":"El Mac se calienta","m8":"Ya es de noche","more":"Dale de comer, juega y trabaja con él","f1":"Le entra hambre","f1b":"Dale de comer y juega a la pelota. Cada día que trabajas con el temporizador suma a tu racha y a su nivel.","f2":"Vigila el calor","f2b":"Elige una temperatura. Si tu Mac la supera, los grados aparecen junto a la cámara.","f3":"Recuerda las reuniones","f3b":"Te avisa 5, 10 o 15 minutos antes, según el calendario de tu Mac.","f4":"Del color que quieras","f4b":"Amarillo, burdeos, azul, verde, rosa o morado.","stays":"Todo se queda en tu Mac","p1":"Sin cuenta","p1b":"Las notas, los archivos, las reuniones y las copias no se envían a ningún sitio.","p2":"El historial de copias está apagado hasta que lo actives","p2b":"Lo que los gestores de contraseñas marcan como secreto se omite.","p3":"Gasta poca batería","p3b":"Cerrado usa cerca del 1% de un núcleo del procesador, medido en un M1 Pro.","install":"Instalación","i1":"Abre la descarga y arrastra Lobera a Aplicaciones.","i2":"Abre Lobera desde Aplicaciones.","i3":"Si tu Mac dice que no puede comprobar la app, cierra el mensaje y pulsa «Abrir igualmente» en Ajustes del Sistema → Privacidad y seguridad. Hay que hacerlo al instalar cada versión, porque Apple aún no ha revisado la app.","dl":"Descargar","give":"Invita al lobo a un plov","giveb":"Lobera es gratis. Si te gusta, puedes ayudar a que crezca.","givec":"Apoyar Lobera","lang":"Idioma"},"it":{"title":"Lobera – un lupo nel notch del tuo MacBook","home":"Home","timer":"Timer","notes":"Note","clipboard":"Appunti","shelf":"Ripiano dei file","music":"Musica","pet":"Lupo","system":"Sistema","h1":"Nel tuo notch vive un lupo","lead":"Porta il puntatore sulla fotocamera del MacBook: timer, note, appunti, file e musica si aprono proprio lì.","get":"Scarica per Mac","needs":"Versione 1.1.0, 19 MB. macOS 14 o successivo, MacBook con chip Apple. In italiano, inglese, uzbeko, russo e spagnolo.","knows":"Sa cosa succede","knows2":"Il lupo cambia con il timer, la musica e il Mac. Corre, balla e ulula. Fai clic su di lui e ti risponde.","m1":"Il timer corre","m2":"Ultimo minuto","m3":"È l’ora del plov","m4":"C’è musica","m5":"Batteria scarica","m6":"In carica","m7":"Il Mac scotta","m8":"Notte fonda","more":"Nutrilo, gioca e lavora con lui","f1":"Gli viene fame","f1b":"Dagli da mangiare e gioca a palla. Ogni giorno di lavoro con il timer allunga la tua serie e alza il suo livello.","f2":"Controlla il calore","f2b":"Scegli una temperatura. Se il Mac la supera, i gradi appaiono accanto alla fotocamera.","f3":"Ricorda le riunioni","f3b":"Ti avvisa 5, 10 o 15 minuti prima, dal calendario del Mac.","f4":"Del colore che vuoi","f4b":"Giallo, bordeaux, blu, verde, rosa o viola.","stays":"Resta tutto sul tuo Mac","p1":"Nessun account","p1b":"Note, file, riunioni e appunti non vengono inviati da nessuna parte.","p2":"La cronologia appunti è spenta finché non la attivi","p2b":"Ciò che i gestori di password segnano come segreto viene saltato.","p3":"Leggero sulla batteria","p3b":"Da chiuso usa circa l’1% di un core del processore, misurato su un M1 Pro.","install":"Installazione","i1":"Apri il file scaricato e trascina Lobera in Applicazioni.","i2":"Apri Lobera da Applicazioni.","i3":"Se il Mac dice di non poter controllare l’app, chiudi il messaggio e fai clic su «Apri comunque» in Impostazioni di Sistema → Privacy e sicurezza. Va fatto dopo ogni nuova versione, perché Apple non ha ancora controllato l’app.","dl":"Scarica","give":"Offri un plov al lupo","giveb":"Lobera è gratis. Se ti piace, puoi aiutarla a crescere.","givec":"Sostieni Lobera","lang":"Lingua"}};
+const root = document.documentElement, menu = document.getElementById("lang"), marked = [...document.querySelectorAll("[data-t]")];
+words.en = { title: document.title, lang: "Language" };
+for (const e of marked) words.en[e.dataset.t] = e.textContent;
+function speak(l) {
+  root.lang = menu.value = l;
+  document.title = words[l].title;
+  menu.setAttribute("aria-label", words[l].lang);
+  for (const e of marked) e.textContent = words[l][e.dataset.t];
+  for (const i of document.querySelectorAll("#panel img")) { i.src = `img/${l}-${i.dataset.page}.avif`; i.alt = "Lobera: " + words[l][i.dataset.page]; }
+}
+const asked = new URLSearchParams(location.search).get("lang");
+speak([asked, ...navigator.languages.map(l => l.slice(0, 2))].find(l => Object.hasOwn(words, l)) || "en");
+menu.onchange = () => speak(menu.value);
 document.getElementById("tabs").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   for (const x of b.parentNode.children) x.setAttribute("aria-pressed", x === b);
