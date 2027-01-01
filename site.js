@@ -5,15 +5,18 @@ const isMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints 
 let language = "en", stop = document.querySelector(".hero"), chosen = null, leaving, told;
 
 /* Words: English is in the page, the others in words.js. */
-const marked = all("[data-t]");
-words.en.title ??= document.title;
+// The page about the AI limits is made from the same page, with other parts in it.
+const usage = document.documentElement.dataset.page === "usage", marked = all("[data-t]");
+if (!usage) words.en.title ??= document.title;
 // Every language has its own address, and pictures keep coming from the front page's folder whichever address is shown.
-const base = document.querySelector("base"), home = base.href = document.baseURI, address = l => home + (l === "en" ? "" : l + "/");
+const base = document.querySelector("base"), home = base.href = document.baseURI, tongue = l => l === "en" ? "" : l + "/";
+const places = { home: "", usage: "claude-usage-tracker/" }, address = l => home + tongue(l) + places[usage ? "usage" : "home"];
 for (const e of marked) words.en[e.dataset.t] ??= e.textContent;
 const say = (key, n) => (words[language][key] ?? words.en[key]).replace("%@", n);
 function speak(l) {
   language = document.documentElement.lang = l;
-  document.title = say("title");
+  document.title = say(usage ? "titleUsage" : "title");
+  for (const a of all("[data-go]")) a.href = home + tongue(l) + places[a.dataset.go];
   for (const e of marked) e.textContent = say(e.dataset.t);
   for (const b of all("a[lang]")) b.setAttribute("aria-current", b.lang === l);
   $("lang").dataset.l = l; $("lang").lastElementChild.textContent = l.toUpperCase();
@@ -22,7 +25,7 @@ function speak(l) {
   if (!matchMedia("(hover: hover)").matches) $("hint").textContent = say("tap");
   // Nobody can install a Mac app on a phone, so there the button sends the page to the Mac instead.
   if (!isMac) for (const a of all("a.get[href$='.dmg']")) a.textContent = say("send");
-  drawTimer(); drawPet();
+  drawTimer(); drawPet(); drawBook();
 }
 for (const a of all("a.get[href$='.dmg']")) if (!isMac) a.onclick = async e => {
   e.preventDefault();
@@ -78,7 +81,7 @@ const showing = () => notch.classList.contains("away") ? null : chosen ?? stop.d
 function draw() {
   const scene = showing(), open = scene !== null;
   notch.classList.toggle("open", open);
-  notch.classList.toggle("pic", ["clipboard", "system", "music"].includes(scene));
+  notch.classList.toggle("pic", ["clipboard", "system", "music", "money"].includes(scene));
   document.body.classList.toggle("opened", open);
   $("inside").inert = !open;
   $("head").setAttribute("aria-expanded", open);
@@ -87,6 +90,7 @@ function draw() {
   $("head").firstElementChild.src = `img/h-${timer.done ? "06" : timer.end ? "05" : stop.dataset.head}.avif`;
   $("sleeps").hidden = running || stop.dataset.head !== "02";
   if (scene === "pet") setTable($("petbowl"), 620);
+  if (scene === "bowls") setBowls();
   run();
   $("beside").textContent = running ? clock() : stop.dataset.beside ?? "";
 }
@@ -211,6 +215,39 @@ async function startGame(which = kind) {
 $("games").addEventListener("click", e => { if (e.target.dataset.game) startGame(+e.target.dataset.game); });
 $("field").addEventListener("pointerdown", () => $("tip").hidden = true);
 
+/* His accounts. Each job eats from Claude's bowl, and the whole page feels it. */
+const days = [{ left: .62, says: "plenty", sky: "#1B3F93", ink: "#fff" }, { left: .3, says: "some", sky: "#1B3F93", ink: "#fff" }, { left: .09, says: "low", sky: "#F0643A", ink: "#1D0700", wolf: 14 }, { left: 0, says: "gone", sky: "#0B2145", ink: "#EAF1F7", wolf: 17 }, { left: 1, says: "plenty", sky: "#1B3F93", ink: "#fff" }];
+const book = { at: 0, left: .62, bill: 12.4, moving: 0, paint: null };
+function drawBook() {
+  const now = days[book.at], text = Math.round(book.left * 100) + "%", c = all(".bowls canvas");
+  $("left").textContent = $("claude").querySelector("i").textContent = text;
+  $("claude").classList.toggle("low", book.left <= .15);
+  $("line").textContent = say(now.says); $("work").textContent = say(now.left ? "work" : "refill");
+  $("bill").textContent = say("bill", "$" + book.bill.toFixed(2));
+  $("until").textContent = say(now.left === 1 ? "whole" : "until");
+  $("clerk").src = `img/b-${now.wolf ?? 15}.avif`;
+  book.paint?.(c[0], book.left);
+}
+async function setBowls() {
+  if (book.paint) return;
+  try { book.paint = await (await import("./bowls.js")).bowl("img/bowl.avif"); } catch (error) { return console.warn(error); }
+  all(".bowls canvas").forEach((canvas, i) => book.paint(canvas, [book.left, .81, .74][i]));
+}
+$("work").onclick = () => {
+  const from = book.left, bill = book.bill, start = performance.now(), me = ++book.moving;
+  book.at = book.at === days.length - 1 ? 0 : book.at + 1;
+  const now = days[book.at], more = now.left < from ? (from - now.left) * 31 : 0, part = $("accounts");
+  Object.assign(part.dataset, { sky: now.sky, ink: now.ink });
+  if (stop === part) { document.body.style.setProperty("--sky", now.sky); document.body.style.setProperty("--ink", now.ink); }
+  const step = ms => {
+    if (me !== book.moving) return;
+    const t = calm ? 1 : Math.min(1, (ms - start) / 800), e = 1 - (1 - t) ** 3;
+    book.left = from + (now.left - from) * e; book.bill = bill + more * e; drawBook();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+
 /* One clock for everything that moves, and it stops when nothing of it can be seen. */
 let ticking = false, before = 0;
 const inView = box => { const r = box.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
@@ -225,7 +262,7 @@ function tick(ms) {
 }
 function run() { if (!ticking) { ticking = true; before = performance.now(); requestAnimationFrame(tick); } }
 addEventListener("scroll", run, { passive: true }); document.addEventListener("visibilitychange", run);
-if (!calm) new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); setTable($("feast"), Math.min(1280, Math.round(innerWidth * Math.min(devicePixelRatio, 2) * .6))); } }, { rootMargin: "70% 0px" }).observe($("feast"));
+if (!calm && $("feast")) new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); setTable($("feast"), Math.min(1280, Math.round(innerWidth * Math.min(devicePixelRatio, 2) * .6))); } }, { rootMargin: "70% 0px" }).observe($("feast"));
 
 const asked = new URLSearchParams(location.search).get("lang");
 speak([asked, document.documentElement.dataset.lang, ...navigator.languages.map(l => l.slice(0, 2))].find(l => Object.hasOwn(words, l)) || "en");
