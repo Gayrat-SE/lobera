@@ -45,22 +45,24 @@ function draw() {
   for (const s of all(".scene")) { s.classList.toggle("on", s.dataset.scene === scene); s.inert = s.dataset.scene !== scene; }
   const running = timer.end || timer.done;
   $("head").firstElementChild.src = `img/h-${timer.done ? "06" : timer.end ? "05" : stop.dataset.head}.avif`;
+  if (scene === "pet") setTable($("petbowl"), 620);
+  run();
   $("beside").textContent = running ? clock() : stop.dataset.beside ?? "";
 }
 function choose(scene) {
-  if (chosen === "game" && scene !== "game") endGame();
   chosen = scene;
   if (scene === "game") startGame();
   draw();
 }
-const playing = () => chosen === "game" && game && !game.over;
+/** The notch stays open while the ball or the spoon is in the hand. */
+const holding = () => game?.pull || tables.some(t => t.table.grab);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-to]");
   if (b) choose(b.dataset.to);
 });
 $("head").onclick = () => choose("pet");
 notch.addEventListener("pointerenter", e => { clearTimeout(leaving); if (e.pointerType === "mouse" && !chosen && !stop.dataset.play) leaving = setTimeout(choose, 120, "pet"); });
-notch.addEventListener("pointerleave", e => { clearTimeout(leaving); if (e.pointerType === "mouse" && chosen && !playing()) leaving = setTimeout(choose, 500, null); });
+notch.addEventListener("pointerleave", e => { clearTimeout(leaving); if (e.pointerType === "mouse" && chosen && !holding()) leaving = setTimeout(choose, chosen === "game" ? 1600 : 500, null); });
 document.addEventListener("pointerdown", e => { if (chosen && !notch.contains(e.target) && !e.target.closest("[data-to]")) choose(null); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && chosen) { choose(null); $("head").focus(); } });
 
@@ -69,7 +71,7 @@ const watcher = new IntersectionObserver(seen => {
     stop = s.target;
     document.body.style.setProperty("--sky", stop.dataset.sky);
     document.body.style.setProperty("--ink", stop.dataset.ink);
-    if (chosen && !playing()) choose(null); else draw();
+    if (chosen && !holding()) choose(null); else draw();
   }
 }, { rootMargin: "-55% 0px -45%" });
 for (const s of all("[data-sky]")) watcher.observe(s);
@@ -98,23 +100,25 @@ $("go").onclick = () => {
 };
 setInterval(() => {
   if (!timer.end) return;
-  if (Date.now() >= timer.end) { Object.assign(timer, { end: 0, left: 0, done: true }); drawTimer(); if (!playing()) choose("timer"); return; }
+  if (Date.now() >= timer.end) { Object.assign(timer, { end: 0, left: 0, done: true }); drawTimer(); if (chosen !== "game") choose("timer"); return; }
   $("clock").textContent = $("beside").textContent = clock();
 }, 250);
 
-/* The wolf */
-const pet = { food: .3, joy: .5 };
+/* The wolf: food, fun, and a real spoon. The pictures stay where WebGL is missing. */
+const pet = { food: .3, joy: .5 }, tables = [];
 let petRest;
 function drawPet() { $("food").style.setProperty("--v", pet.food); $("joy").style.setProperty("--v", pet.joy); }
-$("feed").onclick = () => {
-  const full = pet.food > .9;
-  if (!full) { pet.food = Math.min(1, pet.food + .4); pet.joy = Math.min(1, pet.joy + .05); }
-  $("petwolf").src = `img/b-${full ? "01" : "15"}.avif`;
-  $("says").textContent = say(full ? "full" : "thanks");
-  drawPet();
-  clearTimeout(petRest);
-  petRest = setTimeout(() => { $("petwolf").src = "img/b-01.avif"; $("says").textContent = ""; }, 3000);
-};
+function tell(key) { $("says").textContent = say(key); clearTimeout(petRest); petRest = setTimeout(() => $("says").textContent = "", 2600); }
+function ate() { pet.food = Math.min(1, pet.food + .15); pet.joy = Math.min(1, pet.joy + .02); tell(pet.food > .95 ? "full" : "thanks"); drawPet(); }
+async function setTable(box, width) {
+  if (box.dataset.ready) return;
+  box.dataset.ready = 1;
+  try {
+    const { makeEater, Table } = await import("./osh.js"), table = new Table(await makeEater(width));
+    table.onbite = ate; table.play("c"); box.replaceChildren(table.eater.canvas); box.classList.add(box.id === "feast" ? "feast" : "set"); tables.push({ box, table }); run();
+  } catch (error) { console.warn(error); }
+}
+$("feed").onclick = () => { const t = tables.find(t => t.box.id === "petbowl"); if (t) t.table.feed(); else ate(); };
 let bubbleRest, phrase = -1;
 $("wolf").onclick = () => {
   const phrases = words[language].phrases;
@@ -126,54 +130,39 @@ $("wolf").onclick = () => {
   bubbleRest = setTimeout(() => { $("bubble").hidden = true; $("wolf").classList.remove("hop"); }, 2400);
 };
 
-/* Keep the ball in the air: the numbers are the app's own. */
-const R = 18;
-let game = null, frame = 0, best = 0;
-try { best = +localStorage.getItem("best") || 0; } catch {}
-function startGame() {
-  const f = $("field");
-  cancelAnimationFrame(frame);
-  game = { w: f.clientWidth, h: f.clientHeight, x: f.clientWidth / 2, y: 64, dx: 0, dy: 0, wolf: f.clientWidth / 2, right: true, score: 0, over: false, last: 0 };
-  $("over").hidden = true; $("tip").hidden = false; $("score").textContent = ""; $("runner").src = "img/b-04.avif";
-  frame = requestAnimationFrame(play);
+/* Three ball games, drawn by top.js on the app's own field. */
+let games = null, game = null, kind = 0, best = [0, 0, 0];
+try { best = JSON.parse(localStorage.getItem("records")) ?? best; } catch {}
+async function startGame(which = kind) {
+  kind = which;
+  for (const b of all("#games [data-game]")) b.setAttribute("aria-pressed", +b.dataset.game === kind);
+  $("tip").textContent = say(["tipPenalty", "tipHeads", "tipFetch"][kind]); $("tip").hidden = false;
+  try { games ??= await import("./top.js").then(async top => ({ ...top, wolf: await top.makeWolf(512) })); } catch (error) { console.warn(error); return; }
+  const canvas = $("field"), context = canvas.getContext("2d"); context.setTransform(2, 0, 0, 2, 0, 0);
+  game = new [games.Keeper, games.Heads, games.Fetch][kind](games.wolf, context, say, best[kind]);
+  const mine = kind;
+  game.onend = score => { best[mine] = Math.max(best[mine], score); pet.joy = Math.min(1, pet.joy + .15 + score * .02); drawPet(); try { localStorage.setItem("records", JSON.stringify(best)); } catch {} };
+  games.connect(canvas, game); run();
 }
-function endGame() { cancelAnimationFrame(frame); game = null; }
-function play(now) {
-  const g = game;
-  if (!g) return;
-  let left = g.score ? Math.min((now - (g.last || now)) / 1000, .1) : 0;
-  g.last = now;
-  const pace = Math.min(1 + g.score * .035, 2.2);
-  for (; left > 0 && !g.over; left -= 1 / 120) {
-    const t = Math.min(left, 1 / 120);
-    g.dy += 170 * pace * t; g.x += g.dx * pace * t; g.y += g.dy * t;
-    if (g.x < R || g.x > g.w - R) { g.x = Math.min(Math.max(g.x, R), g.w - R); g.dx = -g.dx; }
-    if (g.y < R) { g.y = R; g.dy = Math.abs(g.dy) * .4; }
-    if (g.y >= g.h - R) { g.y = g.h - R; g.over = true; }
-    const gap = g.x - g.wolf;
-    if (Math.abs(gap) > 12) { g.right = gap > 0; g.wolf += Math.min(Math.abs(gap), 190 * pace * t) * Math.sign(gap); }
-  }
-  $("ball").style.transform = `translate(${g.x - R}px, ${g.y - R}px) rotate(${g.x * 2.4}deg)`;
-  $("runner").style.transform = `translateX(${Math.min(Math.max(g.wolf, 58), g.w - 58) - 58}px) scaleX(${g.right ? 1 : -1})`;
-  if (!g.over) return frame = requestAnimationFrame(play);
-  const record = g.score > best;
-  if (record) { best = g.score; try { localStorage.setItem("best", best); } catch {} }
-  pet.joy = Math.min(1, pet.joy + .15 + g.score * .02); drawPet();
-  $("runner").src = "img/b-17.avif";
-  $("result").textContent = say("score", g.score) + "  ·  " + say("best", best);
-  $("over").hidden = false;
+$("games").addEventListener("click", e => { if (e.target.dataset.game) startGame(+e.target.dataset.game); });
+$("field").addEventListener("pointerdown", () => $("tip").hidden = true);
+
+/* One clock for everything that moves, and it stops when nothing of it can be seen. */
+let ticking = false, before = 0;
+const inView = box => { const r = box.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const awake = () => tables.filter(t => t.box.id === "petbowl" ? scene() === "pet" : inView(t.box));
+const scene = () => chosen ?? stop.dataset.play ?? null;
+function tick(ms) {
+  const eating = awake(), playing = game && scene() === "game", dt = Math.min(Math.max((ms - before) / 1000, 0), .05);
+  before = ms;
+  for (const t of eating) t.table.frame(ms);
+  if (playing) { game.frame(dt); if (game.score) $("tip").hidden = true; }
+  ticking = (eating.length || playing) && !document.hidden;
+  if (ticking) requestAnimationFrame(tick);
 }
-$("field").addEventListener("pointerdown", e => {
-  const g = game;
-  if (!g || g.over) return;
-  const box = $("field").getBoundingClientRect(), off = e.clientX - box.left - g.x;
-  if (Math.hypot(off, e.clientY - box.top - g.y) > 42) return;
-  g.score++;
-  const pace = Math.min(1 + g.score * .035, 2.2);
-  g.dx = Math.min(Math.max(g.dx * .4 - off * 7, -210), 210); g.dy = -185 * Math.sqrt(pace);
-  $("score").textContent = g.score; $("tip").hidden = true;
-});
-$("again").onclick = startGame;
+function run() { if (!ticking) { ticking = true; before = performance.now(); requestAnimationFrame(tick); } }
+addEventListener("scroll", run, { passive: true }); document.addEventListener("visibilitychange", run);
+if (!calm) new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); setTable($("feast"), Math.min(1280, Math.round(innerWidth * Math.min(devicePixelRatio, 2) * .6))); } }, { rootMargin: "70% 0px" }).observe($("feast"));
 
 const asked = new URLSearchParams(location.search).get("lang");
 speak([asked, ...navigator.languages.map(l => l.slice(0, 2))].find(l => Object.hasOwn(words, l)) || "en");

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lobera: a wolf for your MacBook’s notch</title>
 <meta name="description" content="A free Mac app. Point at the camera and it opens: timer, notes, clipboard, files, music, and a wolf pup who gets hungry.">
-<meta property="og:title" content="Your notch is a wolf’s den now">
-<meta property="og:description" content="Lobera is a free Mac app: timer, notes, clipboard, files and music in the notch, with a wolf pup who gets hungry.">
+<meta property="og:title" content="I live in your notch now">
+<meta property="og:description" content="A wolf pup runs your timer and keeps your notes, copies and files beside the camera. Free for Mac. He takes plov.">
 <meta property="og:image" content="https://gayrat-se.github.io/lobera/img/share.jpg">
 <meta property="og:url" content="https://gayrat-se.github.io/lobera/">
 <meta property="og:type" content="website">
@@ -47,7 +47,7 @@ h1, h2, .time { font-family: var(--poster); font-stretch: condensed; font-weight
 .scene.on { opacity: 1; visibility: visible; }
 .scene.shot img { position: absolute; top: 0; left: calc(var(--w) * -.0387); width: calc(var(--w) * 1.0774); max-width: none; }
 .live { padding: 40px 24px 18px; display: grid; grid-template-columns: 38% 1fr; gap: 14px; }
-.live > img { width: 100%; height: 172px; object-fit: contain; object-position: 50% 100%; }
+.live > img, .live > .bowl { width: 100%; height: 172px; object-fit: contain; object-position: 50% 100%; }
 .pick { position: absolute; top: 5px; left: 20px; display: flex; gap: 2px; }
 .pick button { padding: 3px 9px; border-radius: 8px; color: #97A5B4; }
 .pick button[aria-pressed=true] { background: #212C38; color: var(--glow); }
@@ -62,13 +62,14 @@ h1, h2, .time { font-family: var(--poster); font-stretch: condensed; font-weight
 .meter i::after { content: ""; display: block; height: 100%; width: calc(var(--v) * 100%); background: linear-gradient(90deg, var(--blue), var(--glow)); border-radius: 9px; transition: width .4s; }
 .says { min-height: 17px; text-align: center; color: var(--glow); }
 .clock { font-size: 46px; line-height: 1; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-.field { position: absolute; inset: 40px 24px 16px; background: #10171F; border-radius: 18px; overflow: hidden; touch-action: none; cursor: pointer; user-select: none; }
-.field > img { position: absolute; left: 0; bottom: 3px; width: 116px; height: 84px; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
-.field > svg { position: absolute; left: 0; top: 0; width: 36px; height: 36px; pointer-events: none; }
-.score { position: absolute; inset: 0; display: grid; place-content: center; font-size: 76px; font-weight: 800; color: #212C38; }
-.tip { position: absolute; inset: 12px 0 auto; text-align: center; color: #97A5B4; }
-.over { position: absolute; inset: 0; margin: auto; width: 270px; height: 100px; background: #000d; border-radius: 16px; padding: 14px; display: grid; gap: 10px; align-content: center; text-align: center; font-size: 15px; }
-.over .row { font-size: 13px; }
+.bowl { height: 172px; display: grid; place-items: end center; }
+.bowl img { width: 100%; height: 172px; object-fit: contain; object-position: 50% 100%; }
+.bowl canvas { width: 258px; height: 172px; cursor: grab; }
+.bowl canvas:active, .feast canvas:active { cursor: grabbing; }
+.field { position: absolute; inset: 40px 24px 16px; border-radius: 18px; overflow: hidden; background: #10171F; user-select: none; display: grid; align-content: center; }
+.field canvas { display: block; width: 100%; cursor: pointer; touch-action: none; }
+.tip { position: absolute; inset: 8px 0 auto; text-align: center; color: #C5D0DB; pointer-events: none; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.feast canvas { display: block; width: 100%; aspect-ratio: 3 / 2; cursor: grab; }
 
 .hint { position: absolute; top: 46px; left: 50%; display: flex; gap: 8px; font-weight: 700; margin-left: 14px; transition: opacity .3s; }
 .hint svg { width: 34px; height: 44px; margin-top: -4px; }
@@ -99,6 +100,7 @@ h1 { font-size: var(--h1, 11.2vw); line-height: .86; margin-bottom: 28px; }
 .stop:nth-of-type(odd) .time { text-align: right; }
 .stop:nth-of-type(odd) .wolf { grid-area: 1 / 1 / 3 / 2; }
 .stop:nth-of-type(odd) .text { grid-area: 2 / 2; justify-self: end; }
+.stop .wolf.feast { width: 118%; margin-left: -16%; }
 h2 { font-size: clamp(34px, 4.1vw, 62px); line-height: .98; margin-bottom: 14px; }
 .try { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; margin: 16px 22px 0 0; }
 .try:hover { text-decoration-thickness: 4px; }
@@ -120,14 +122,14 @@ footer .names button[aria-pressed=true] { text-decoration: underline; text-under
   .notch { width: 196px; } .head img { margin-left: 9px; } .head span { width: 58px; }
   .bar { padding: 0 14px; }
   .scene.shot { height: calc(var(--w) * .371); } .notch.open.pic { height: calc(var(--w) * .371); }
-  .live { padding: 40px 12px 14px; grid-template-columns: 30% 1fr; gap: 8px; } .pick { left: 8px; } .pick button { padding: 3px 6px; } .field { inset: 40px 12px 14px; }
+  .live { padding: 40px 12px 14px; grid-template-columns: 30% 1fr; gap: 8px; } .pick { left: 8px; } .pick button { padding: 3px 6px; } .field { inset: 40px 8px 14px; } .bowl canvas { width: 186px; height: 124px; }
   .card { padding: 12px; } .meter { grid-template-columns: 66px 1fr; }
   .hero { grid-template-columns: 1fr; padding: 104px 20px 24px; align-content: space-between; }
   h1 { font-size: calc(var(--h1, 11.2vw) * 1.56); margin-bottom: 18px; }
   .hero .wolf { order: 2; } .hero .wolf img { max-height: 31svh; } .hint { white-space: nowrap; margin-left: -28px; }
   .stop, .stop:nth-of-type(odd) { grid-template-columns: 1fr; padding: 250px 20px 40px; min-height: 100svh; }
   .time, .stop:nth-of-type(odd) .time { grid-area: 1 / 1; font-size: 41vw; text-align: left; }
-  .stop .wolf, .stop:nth-of-type(odd) .wolf { grid-area: 2 / 1; margin-top: -9vw; } .stop .wolf img { max-height: 36svh; }
+  .stop .wolf, .stop:nth-of-type(odd) .wolf { grid-area: 2 / 1; margin-top: -9vw; } .stop .wolf img { max-height: 36svh; } .stop .wolf.feast { width: 100%; margin-left: 0; }
   .text, .stop:nth-of-type(odd) .text { grid-area: 3 / 1; justify-self: start; margin-top: 22px; }
   .end { grid-template-columns: 1fr; padding-inline: 20px; gap: 40px; } .end h2 { font-size: 22vw; }
   .give { flex-direction: column; align-items: start; padding-inline: 20px; } footer { padding-inline: 20px; } footer .names { margin-left: 0; }
@@ -142,7 +144,7 @@ footer .names button[aria-pressed=true] { text-decoration: underline; text-under
   <button class="head" id="head" aria-expanded="false" aria-controls="inside" aria-label="Lobera"><img src="img/h-00.avif" alt=""><span id="beside"></span></button>
   <div id="inside" inert>
     <div class="scene live" data-scene="pet"><div class="pick"><button data-to="pet" data-t="pet" aria-pressed="true">Wolf</button><button data-to="timer" data-t="timer">Timer</button></div>
-      <img id="petwolf" src="img/b-01.avif" alt="">
+      <div class="bowl" id="petbowl"><img id="petwolf" src="img/b-15.avif" alt=""></div>
       <div class="card"><div class="meter"><span data-t="food">Food</span><i id="food"></i></div><div class="meter"><span data-t="mood">Mood</span><i id="joy"></i></div>
         <p class="says" id="says" aria-live="polite"></p>
         <div class="row"><button class="main" id="feed" data-t="feed">Feed</button><button data-to="game" data-t="ball">Play ball</button></div></div></div>
@@ -150,10 +152,8 @@ footer .names button[aria-pressed=true] { text-decoration: underline; text-under
       <img id="timerwolf" src="img/b-00.avif" alt="">
       <div class="card"><div class="clock" id="clock" role="timer">25:00</div><div class="row" id="lengths"><button data-min="5">5</button><button data-min="15">15</button><button data-min="25" aria-pressed="true">25</button><button data-min="50">50</button></div>
         <div class="row"><button class="main" id="go" data-t="start">Start</button></div></div></div>
-    <div class="scene" data-scene="game"><div class="field" id="field"><div class="score" id="score"></div><p class="tip" id="tip" data-t="tip">Press the ball, don’t let it fall!</p>
-      <img id="runner" src="img/b-04.avif" alt="">
-      <svg id="ball" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17.5" fill="#fff"/><path d="M18 11l6.6 4.8-2.5 7.8h-8.2l-2.5-7.8zM18 .5l5 3.5-5 3.6L13 4zM35 14l1 7-5-1.500-1.800-6zM1 14l4.800-.5L5 19.500 0 21zM8 32.500l1.800-5.500 6 1.500v6.500zM28 32.500l-1.800-5.500-6 1.500v6.500z" fill="#06182E"/></svg>
-      <div class="over" id="over" hidden><p id="result"></p><div class="row"><button class="main" id="again" data-t="again">Play again</button><button data-to="pet" data-t="enough">Enough</button></div></div></div></div>
+    <div class="scene" data-scene="game"><div class="pick" id="games"><button data-to="pet" data-t="pet">Wolf</button><button data-game="0" data-t="penalty">Penalty</button><button data-game="1" data-t="heads">Headers</button><button data-game="2" data-t="fetch">Fetch</button></div>
+      <div class="field"><canvas id="field" width="1144" height="348"></canvas><p class="tip" id="tip"></p></div></div>
     <div class="scene live" data-scene="meeting"><img src="img/b-10.avif" alt=""><div class="card" style="text-align:center"><p style="color:var(--glow)" data-t="soon">In 5 min</p><p style="font-size:19px;font-weight:700" data-t="call">Design review</p><p style="color:#97A5B4">15:00</p></div></div>
     <div class="scene shot" data-scene="clipboard"><img data-shot="clipboard" alt=""></div>
     <div class="scene shot" data-scene="system"><img data-shot="system" alt=""></div>
@@ -165,60 +165,60 @@ footer .names button[aria-pressed=true] { text-decoration: underline; text-under
 <header class="hero" data-sky="#1D5BC8" data-ink="#fff" data-head="00">
   <div class="hint"><svg viewBox="0 0 34 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M28 40C12 36 7 22 9 5M3 12l6-8 7 7"/></svg><span id="hint" data-t="hint" style="align-self:end">Point up here</span></div>
   <div>
-    <h1 data-t="h1">Your notch is a wolf’s den now</h1>
-    <p data-t="lead">Lobera is a free Mac app. Point at the camera and it opens: timer, notes, clipboard, files, music. And a wolf pup who gets hungry.</p>
+    <h1 data-t="h1">I live in your notch now</h1>
+    <p data-t="lead">I’m a wolf pup, and my den is called Lobera. I run your timer, keep your notes, copies and files, and skip songs for you. I don’t take money. I take plov.</p>
     <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.2.0/Lobera-1.2.0.dmg" data-t="get">Download for Mac</a>
-    <p class="small" data-t="needs">Free, 19 MB. For MacBooks with an Apple chip, macOS 14 or later.</p>
+    <p class="small" data-t="needs">A free Mac app, 19 MB. For MacBooks with an Apple chip, macOS 14 or later.</p>
   </div>
   <div class="wolf" id="wolf"><div class="bubble" id="bubble" hidden></div><img src="img/b-00.avif" alt="" width="1048" height="1014"></div>
 </header>
 
 <section class="stop" data-sky="#D5EEFC" data-ink="#06182E" data-head="05" data-beside="25:00" data-play="timer">
   <p class="time">9:00</p><div class="wolf"><img loading="lazy" src="img/b-05.avif" alt="" width="1100" height="672"></div>
-  <div class="text"><h2 data-t="a1">You start, he runs</h2><p data-t="a2">Set 25 minutes and the time stays beside the camera while you work. Start the one above: it’s real.</p></div>
+  <div class="text"><h2 data-t="a1">You work, I run</h2><p data-t="a2">Set 25 minutes. I don’t stop until time is up, and then I howl. Start the one above: it’s real.</p></div>
 </section>
 <section class="stop" data-sky="#F3FAFE" data-ink="#06182E" data-head="00" data-play="clipboard">
   <p class="time">11:20</p><div class="wolf"><img loading="lazy" src="img/b-08.avif" alt="" width="938" height="1016"></div>
-  <div class="text"><h2 data-t="b1">You copied it an hour ago. He still has it.</h2><p data-t="b2">Texts and pictures you copied are one press away, next to your notes and files. It’s off until you turn it on, and passwords are skipped.</p></div>
+  <div class="text"><h2 data-t="b1">It’s not lost. I have it.</h2><p data-t="b2">What you copied an hour ago is still here, next to your notes and files. I touch nothing until you allow it, and I skip passwords.</p></div>
 </section>
 <section class="stop" data-sky="#8ED8FF" data-ink="#06182E" data-head="00" data-play="pet">
-  <p class="time">13:00</p><div class="wolf"><img loading="lazy" src="img/b-15.avif" alt="" width="930" height="996"></div>
-  <div class="text"><h2 data-t="c1">He eats plov</h2><p data-t="c2">He gets hungry every few hours. Feed him, play ball with him, and every day you work with the timer his level grows.</p><button class="try" data-to="game" data-t="c3">Play ball with him now</button></div>
+  <p class="time">13:00</p><div class="wolf" id="feast"><img loading="lazy" src="img/b-15.avif" alt="" width="930" height="996"></div>
+  <div class="text"><h2 data-t="c1">I’m hungry</h2><p data-t="c2">It happens every few hours. The spoon is yours: bring it to my mouth, then dip it in the bowl again.</p><button class="try" data-to="game" data-t="c3">Play ball with me</button></div>
 </section>
 <section class="stop" data-sky="#3F8FE6" data-ink="#06182E" data-head="10" data-play="meeting">
   <p class="time">14:55</p><div class="wolf"><img loading="lazy" src="img/b-10.avif" alt="" width="1004" height="992"></div>
-  <div class="text"><h2 data-t="d1">Your call is in five minutes</h2><p data-t="d2">He reads your Mac’s calendar and warns you 5, 10 or 15 minutes before. If there’s a Zoom or Meet link, you join from the notch.</p></div>
+  <div class="text"><h2 data-t="d1">Call in five minutes. Fix your hair.</h2><p data-t="d2">I watch your Mac’s calendar and warn you 5, 10 or 15 minutes before. If there’s a Zoom or Meet link, you join from here.</p></div>
 </section>
 <section class="stop" data-sky="#F0643A" data-ink="#1D0700" data-head="18" data-beside="97°" data-play="system">
   <p class="time">97°</p><div class="wolf"><img loading="lazy" src="img/b-18.avif" alt="" width="1100" height="820"></div>
-  <div class="text"><h2 data-t="e1">Your Mac is hot, and so is he</h2><p data-t="e2">You choose the temperature. Past it, the degrees show beside the camera. Processor, memory, disk and battery are on the same page.</p></div>
+  <div class="text"><h2 data-t="e1">It’s hot. For both of us.</h2><p data-t="e2">You tell me the limit. Past it, I show the degrees beside the camera. Processor, memory, disk and battery are here too.</p></div>
 </section>
 <section class="stop" data-sky="#123A86" data-ink="#fff" data-head="00" data-play="music">
   <p class="time">19:00</p><div class="wolf"><img loading="lazy" src="img/b-07.avif" alt="" width="972" height="1016"></div>
-  <div class="text"><h2 data-t="f1">Work is over, he’s dancing</h2><p data-t="f2">Pause and skip whatever is playing from the notch, even YouTube in a browser tab.</p></div>
+  <div class="text"><h2 data-t="f1">Work’s done. Turn it up.</h2><p data-t="f2">I pause and skip whatever is playing, even YouTube in a browser tab.</p></div>
 </section>
 <section class="stop" data-sky="#0B2145" data-ink="#EAF1F7" data-head="02">
   <p class="time">23:00</p><div class="wolf"><img loading="lazy" src="img/b-02.avif" alt="" width="1100" height="836"></div>
-  <div class="text"><h2 data-t="g1">He’s asleep. Your turn.</h2><p data-t="g2">Closed, he uses less than 1% of one processor core, so your battery sleeps too.</p></div>
+  <div class="text"><h2 data-t="g1">Zzzz…</h2><p data-t="g2">Asleep, I use less than 1% of one processor core. Your turn to rest.</p></div>
 </section>
 
 <section class="end" id="install" data-sky="#0B2145" data-ink="#EAF1F7" data-head="00">
-  <div><h2 data-t="in">Let him in</h2><a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.2.0/Lobera-1.2.0.dmg" data-t="get">Download for Mac</a><p class="small"><span data-t="ver">Version</span> 1.2.0, 19 MB</p></div>
+  <div><h2 data-t="in">Open the door</h2><a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.2.0/Lobera-1.2.0.dmg" data-t="get">Download for Mac</a><p class="small"><span data-t="ver">Version</span> 1.2.0, 19 MB</p></div>
   <div>
     <ol>
       <li data-t="i1">Open the download and drag Lobera to Applications.</li>
       <li data-t="i2">Open Lobera from Applications.</li>
       <!--unsigned-->
-      <li data-t="i3">Your Mac will say it can’t check the app, because Apple hasn’t reviewed it yet. Close the message and click “Open Anyway” in System Settings → Privacy & Security.</li>
+      <li data-t="i3">Apple doesn’t know me yet, so your Mac will say it can’t check me. Close the message and click “Open Anyway” in System Settings → Privacy & Security.</li>
       <!--/unsigned-->
     </ol>
-    <div class="quiet"><p data-t="q1">No account. Your notes, files, copies and meetings never leave your Mac.</p><p data-t="q2">Once a day the app asks this site whether there’s a new version. That’s all.</p></div>
+    <div class="quiet"><p data-t="q1">I tell nobody what I see. No account, and your notes, files, copies and meetings never leave your Mac.</p><p data-t="q2">Once a day I ask this site whether there’s a newer me. That’s all.</p></div>
   </div>
 </section>
 
 </main>
 <footer><span data-t="name">Lobera is Spanish for a wolf’s den.</span><div class="names"><button lang="en">English</button><button lang="uz">O‘zbekcha</button><button lang="ru">Русский</button><button lang="es">Español</button><button lang="it">Italiano</button></div></footer>
 <script src="words.js"></script>
-<script src="site.js"></script>
+<script src="site.js" type="module"></script>
 </body>
 </html>
