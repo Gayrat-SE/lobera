@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lobera adminka</title>
+<link rel="icon" href="../img/favicon.png">
+<style>
+:root { color-scheme: dark; --poster: "HelveticaNeue-CondensedBlack", "Helvetica Neue", "Roboto Condensed", "Arial Narrow", sans-serif; --card: #10171F; --control: #212C38; --text: #EAF1F7; --dim: #97A5B4; --bar: #3F8FE6; --glow: #8ED8FF; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #1D5BC8; color: #fff; font: 500 16px/1.45 system-ui, sans-serif; min-height: 100vh; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.notch { position: fixed; z-index: 5; top: 0; left: 50%; transform: translateX(-50%); width: 262px; height: 34px; background: #000; border-radius: 0 0 11px 11px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 16px 0 12px; color: var(--glow); font-size: 12px; font-weight: 600; }
+.notch img { height: 29px; margin-bottom: 2px; } .notch span { align-self: center; }
+.bar { display: flex; justify-content: space-between; padding: 7px 22px; font-weight: 700; font-size: 15px; } .bar a { color: inherit; text-decoration: none; }
+main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 70px; }
+.top { display: grid; grid-template-columns: 1fr 250px; gap: 24px; align-items: end; }
+h1 { font: 900 clamp(46px, 8vw, 104px)/.9 var(--poster); letter-spacing: -.02em; text-wrap: balance; }
+.top p { margin: 16px 0 30px; max-width: 34em; font-size: 18px; }
+.top img { width: 250px; display: block; }
+.now { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.card { background: var(--card); color: var(--text); border-radius: 18px; padding: 18px 20px; min-width: 0; }
+.now b { display: block; font-size: 38px; line-height: 1.15; font-weight: 700; } .now span, .now small { display: block; color: var(--dim); font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 34px 0 12px; }
+.chips { display: inline-flex; background: #0B2145; border-radius: 99px; padding: 3px; }
+.chips button { padding: 6px 15px; border-radius: 99px; font-weight: 600; font-size: 14px; } .chips button[aria-pressed=true] { background: #fff; color: #06182E; }
+h2 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+.plot { position: relative; height: 220px; margin-left: 38px; }
+.grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--control); } .grid i { position: absolute; right: calc(100% + 8px); top: -9px; font: 500 12px/18px system-ui; color: var(--dim); font-variant-numeric: tabular-nums; }
+.cols { position: absolute; inset: 0; display: flex; }
+.cols button { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; cursor: default; border-radius: 4px; }
+.cols i { width: 100%; max-width: 24px; background: var(--bar); border-radius: 4px 4px 0 0; } .cols button:hover i, .cols button:focus-visible i { background: var(--glow); }
+.days { display: flex; justify-content: space-between; margin: 8px 0 0 38px; color: var(--dim); font-size: 12px; }
+.tip { position: absolute; z-index: 3; bottom: calc(100% - 20px); transform: translateX(-50%); background: #000; border-radius: 10px; padding: 7px 12px; white-space: nowrap; pointer-events: none; font-size: 13px; color: var(--dim); } .tip b { color: var(--text); font-size: 16px; margin-right: 6px; }
+.lists { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 12px; } .lists > * { grid-column: span 2; } .lists > :nth-child(n+4) { grid-column: span 3; }
+.line { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: 14px; margin-bottom: 11px; } .line b { font-variant-numeric: tabular-nums; }
+.line i { grid-column: 1 / 3; height: 6px; border-radius: 9px; background: var(--control); overflow: hidden; } .line i::after { content: ""; display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--bar); border-radius: 0 4px 4px 0; }
+.none, .note { color: var(--dim); font-size: 14px; } .note { margin-top: 12px; }
+details { margin-top: 12px; } summary { cursor: pointer; font-weight: 600; } .scroll { overflow-x: auto; margin-top: 12px; } table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; } th, td { text-align: right; padding: 6px 12px; border-bottom: 1px solid var(--control); white-space: nowrap; } th { color: var(--dim); font-weight: 500; } th:first-child, td:first-child { text-align: left; padding-left: 0; }
+.big { background: #fff; color: #06182E; font-weight: 700; font-size: 19px; padding: 14px 24px; border-radius: 12px; } .big:hover { background: var(--glow); }
+.wait { opacity: .5; transition: opacity .2s; }
+@media (max-width: 860px) { .now { grid-template-columns: 1fr 1fr; } .lists { display: block; } .lists > * { margin-bottom: 12px; } .top { grid-template-columns: 1fr 130px; } .top img { width: 130px; } .notch { width: 190px; } main { padding: 34px 14px 50px; } .card { padding: 15px; } }
+</style>
+</head>
+<body>
+<div class="notch"><img src="../img/h-00.avif" alt=""><span id="live"></span></div>
+<div class="bar"><a href="../">Lobera</a><button id="out" hidden>Chiqish</button></div>
+<main>
+  <div class="top"><div><h1 id="title">Kim keldi?</h1><p id="says">Faqat o‘z egamga aytaman.</p><p id="door" hidden><button class="big" id="enter">Google bilan kirish</button></p></div><img id="wolf" src="../img/b-08.avif" alt=""></div>
+  <div id="board" hidden>
+    <div class="now" id="now"></div>
+    <div class="row"><div class="chips" id="span" role="group" aria-label="Davr"></div></div>
+    <section class="card"><div class="row" style="margin:0 0 20px;justify-content:space-between"><h2 style="margin:0" id="what"></h2><div class="chips" id="kind" role="group" aria-label="Nimani ko‘rsatish"></div></div>
+      <div class="plot" id="plot"></div><div class="days" id="days"></div>
+      <details><summary>Jadval</summary><div class="scroll"><table id="table"></table></div></details></section>
+    <div class="lists" id="lists"></div>
+  </div>
+</main>
+<script type="module" src="admin.js"></script>
+</body>
+</html>
