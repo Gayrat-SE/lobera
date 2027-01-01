@@ -3,14 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lobera: a wolf for your MacBook’s notch</title>
-<meta name="description" content="A free Mac app. Point at the camera and it opens: timer, notes, clipboard, files, music, and a wolf pup who gets hungry.">
-<meta property="og:title" content="I live in your notch now">
-<meta property="og:description" content="A wolf pup runs your timer and keeps your notes, copies and files beside the camera. Free for Mac. He takes plov.">
+<base href="./">
+<title>Lobera: a free MacBook notch app with a wolf pup in it</title>
+<meta name="description" content="Turn your MacBook’s notch into a timer, notes, clipboard history, a file shelf and music controls. A wolf pup lives there and runs it all. Free, for macOS 14 or later.">
+<link rel="canonical" href="https://gayrat-se.github.io/lobera/">
+<link rel="alternate" hreflang="en" href="https://gayrat-se.github.io/lobera/">
+<link rel="alternate" hreflang="uz" href="https://gayrat-se.github.io/lobera/uz/">
+<link rel="alternate" hreflang="ru" href="https://gayrat-se.github.io/lobera/ru/">
+<link rel="alternate" hreflang="es" href="https://gayrat-se.github.io/lobera/es/">
+<link rel="alternate" hreflang="it" href="https://gayrat-se.github.io/lobera/it/">
+<link rel="alternate" hreflang="x-default" href="https://gayrat-se.github.io/lobera/">
+<meta property="og:site_name" content="Lobera">
+<meta property="og:title" content="A wolf pup who lives in your MacBook’s notch">
+<meta property="og:description" content="He runs your timer, keeps your notes, copies and files, and skips songs for you. Free for Mac. He takes plov.">
 <meta property="og:image" content="https://gayrat-se.github.io/lobera/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://gayrat-se.github.io/lobera/">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lobera","description":"Turn your MacBook’s notch into a timer, notes, clipboard history, a file shelf and music controls. A wolf pup lives there and runs it all. Free, for macOS 14 or later.","url":"https://gayrat-se.github.io/lobera/","image":"https://gayrat-se.github.io/lobera/img/share.jpg","inLanguage":["en","uz","ru","es","it"],"applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14 or later","softwareVersion":"1.5.1","downloadUrl":"https://github.com/Gayrat-SE/lobera/releases/download/v1.5.1/Lobera-1.5.1.dmg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="icon" href="img/favicon.png">
 <style>
 :root { --poster: "HelveticaNeue-CondensedBlack", "Helvetica Neue", "Roboto Condensed", "Arial Narrow", sans-serif; --glow: #8ED8FF; --blue: #1D5BC8; --dark: #06182E; --w: min(620px, 100vw); }
@@ -30,12 +43,12 @@ h1, h2, .time { font-family: var(--poster); font-stretch: condensed; font-weight
 .bar a { text-decoration: none; }
 /* The language stays within reach everywhere, also over the open notch. */
 .langs { position: fixed; z-index: 11; top: 3px; right: 14px; font-size: 14px; font-weight: 700; color: #EAF1F7; }
-.langs button { display: flex; align-items: center; gap: 7px; }
+.langs button, .langs li a { display: flex; align-items: center; gap: 7px; }
 #lang { height: 28px; padding: 0 10px; border-radius: 99px; background: #10171F; }
 #lang:hover { background: #212C38; }
 .langs ul { list-style: none; position: absolute; top: 34px; right: 0; padding: 6px; border-radius: 16px; background: #10171F; box-shadow: 0 10px 34px #0008; }
-.langs li button { width: 100%; min-height: 42px; padding: 0 16px 0 10px; border-radius: 11px; font-size: 16px; white-space: nowrap; }
-.langs li button:hover, .langs li button[aria-pressed=true] { background: #212C38; }
+.langs li a { text-decoration: none; min-height: 42px; padding: 0 16px 0 10px; border-radius: 11px; font-size: 16px; white-space: nowrap; }
+.langs li a:hover, .langs li a[aria-current=true] { background: #212C38; }
 .flag { width: 21px; height: 14px; border-radius: 3px; flex: none; background: var(--f) 0 0 / 100% 100%; box-shadow: 0 0 0 1px #ffffff40; }
 [data-l=en] { --f: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='none'%3E%3Cpath fill='%23012169' d='M0 0h30v20h-30z'/%3E%3Cpath stroke='%23fff' stroke-width='4' d='M0 0l30 20M30 0L0 20'/%3E%3Cpath stroke='%23C8102E' stroke-width='1.6' d='M0 0l30 20M30 0L0 20'/%3E%3Cpath stroke='%23fff' stroke-width='7' d='M15 0v20M0 10h30'/%3E%3Cpath stroke='%23C8102E' stroke-width='4' d='M15 0v20M0 10h30'/%3E%3C/svg%3E"); }
 [data-l=uz] { --f: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='none'%3E%3Cpath fill='%230099B5' d='M0 0h30v6.4h-30z'/%3E%3Cpath fill='%23fff' d='M0 6.4h30v7.2h-30z'/%3E%3Cpath fill='%231EB53A' d='M0 13.6h30v6.4h-30z'/%3E%3Cpath fill='%23CE1126' d='M0 6.2h30v0.7h-30z'/%3E%3Cpath fill='%23CE1126' d='M0 13.1h30v0.7h-30z'/%3E%3Ccircle cx='5' cy='3.2' r='2.3' fill='%23fff'/%3E%3Ccircle cx='5.9' cy='3.2' r='2.1' fill='%230099B5'/%3E%3Cpath stroke='%23fff' stroke-width='.9' stroke-dasharray='.9 1' d='M9 4.9h5M9 3.1h5M10.9 1.4h3.1'/%3E%3C/svg%3E"); }
@@ -107,7 +120,7 @@ h1 { font-size: var(--h1, 11.2vw); line-height: .86; margin-bottom: 28px; }
 .small { font-size: 15px; opacity: .85; }
 
 /* Every part of the day stops right under the open notch, and all of it fits there. */
-.hero, .stop, .end, .give { scroll-snap-align: start; } .stop { scroll-snap-stop: always; } footer { scroll-snap-align: end; }
+.hero, .stop, .end, .ask, .give { scroll-snap-align: start; } .stop { scroll-snap-stop: always; } footer { scroll-snap-align: end; }
 .stop { min-height: 100svh; padding: 254px 4vw 5vh; display: grid; grid-template-columns: 1fr 46%; grid-template-rows: auto auto; align-content: end; column-gap: 3vw; }
 .time { grid-area: 1 / 1 / 2 / 3; font-size: clamp(110px, min(23vw, (100svh - 254px - 5vh - 246px) / .78), 380px); line-height: .78; }
 .stop .wolf { grid-area: 1 / 2 / 3 / 3; align-self: end; }
@@ -127,6 +140,9 @@ h2 { font-size: clamp(34px, min(4.1vw, 6.2svh), 62px); line-height: .98; margin-
 ol { padding-left: 1.1em; display: grid; gap: 16px; }
 ol li::marker { font-family: var(--poster); font-weight: 900; color: var(--glow); }
 .quiet { margin-top: 30px; padding-top: 22px; border-top: 1px solid #ffffff38; display: grid; gap: 8px; font-size: 17px; }
+.ask { padding: 12vh 4vw 9vh; display: grid; grid-template-columns: 1.15fr 1fr; gap: 6vw; align-items: start; }
+.ask h2 { font-size: clamp(56px, 9vw, 148px); line-height: .84; } :lang(uz) .ask h2, :lang(ru) .ask h2 { font-size: clamp(56px, 8.4vw, 140px); line-height: .95; }
+dl { display: grid; gap: 26px; } dt { font-weight: 800; font-size: 22px; } dd { margin: 4px 0 0; max-width: 34em; opacity: .9; }
 .give { padding: 0 4vw 9vh; display: flex; align-items: end; gap: 36px; }
 .give img { width: 250px; }
 footer { padding: 22px 4vw 34px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 15px; border-top: 1px solid #ffffff38; }
@@ -148,6 +164,7 @@ footer { padding: 22px 4vw 34px; display: flex; flex-wrap: wrap; gap: 8px 22px; 
   .stop .wolf.feast { container-type: size; display: grid; place-items: end center; width: 100%; margin-left: 0; } .feast canvas { width: min(100cqw, 150cqh); }
   .text, .stop:nth-of-type(odd) .text { flex: none; align-self: start; margin-top: 16px; } h2 { font-size: min(34px, 9vw); margin-bottom: 8px; } .text p { line-height: 1.38; } .try { margin-top: 8px; }
   .end { grid-template-columns: 1fr; padding-inline: 20px; gap: 40px; } .end h2 { font-size: 22vw; }
+  .ask { grid-template-columns: 1fr; padding: 64px 20px 60px; gap: 28px; } .ask h2, :lang(uz) .ask h2, :lang(ru) .ask h2 { font-size: 16vw; }
   .give { flex-direction: column; align-items: start; padding-inline: 20px; } footer { padding-inline: 20px; }
 }
 @media (max-width: 360px) { .hint { margin-left: -84px; } .pick { left: 4px; gap: 0; } .pick button { font-size: 12px; padding: 3px 5px; } #lang { padding: 0 8px; } .langs { right: 8px; } }
@@ -163,9 +180,9 @@ footer { padding: 22px 4vw 34px; display: flex; flex-wrap: wrap; gap: 8px 22px; 
 </style>
 </head>
 <body>
-<div class="bar"><a href="#top">Lobera</a></div>
+<div class="bar"><a class="home" href="./">Lobera</a></div>
 <div class="langs"><button id="lang" data-l="en" aria-expanded="false" aria-controls="tongues" aria-label="Language: English"><i class="flag"></i><span>EN</span></button>
-  <ul id="tongues" hidden><li><button lang="en" data-l="en"><i class="flag"></i>English</button></li><li><button lang="uz" data-l="uz"><i class="flag"></i>O‘zbekcha</button></li><li><button lang="ru" data-l="ru"><i class="flag"></i>Русский</button></li><li><button lang="es" data-l="es"><i class="flag"></i>Español</button></li><li><button lang="it" data-l="it"><i class="flag"></i>Italiano</button></li></ul></div>
+  <ul id="tongues" hidden><li><a lang="en" hreflang="en" data-l="en" href="./"><i class="flag"></i>English</a></li><li><a lang="uz" hreflang="uz" data-l="uz" href="uz/"><i class="flag"></i>O‘zbekcha</a></li><li><a lang="ru" hreflang="ru" data-l="ru" href="ru/"><i class="flag"></i>Русский</a></li><li><a lang="es" hreflang="es" data-l="es" href="es/"><i class="flag"></i>Español</a></li><li><a lang="it" hreflang="it" data-l="it" href="it/"><i class="flag"></i>Italiano</a></li></ul></div>
 
 <div class="notch" id="notch"><div class="clip">
   <button class="head" id="head" aria-expanded="false" aria-controls="inside" aria-label="Lobera"><img src="img/h-00.avif" alt=""><b id="sleeps" hidden>z<sup>z</sup></b><span id="beside"></span></button>
@@ -237,13 +254,25 @@ footer { padding: 22px 4vw 34px; display: flex; flex-wrap: wrap; gap: 8px 22px; 
       <li data-t="i1">Open the download and drag Lobera to Applications.</li>
       <li data-t="i2">Open Lobera from Applications.</li>
     </ol>
-    <div class="quiet"><p data-t="q1">I tell nobody what I see. No account, and your notes, files, copies and meetings never leave your Mac.</p><p data-t="q2">Once a day I ask this site whether there’s a newer me. That’s all.</p></div>
+    <div class="quiet"><p data-t="q1">I tell nobody what I see. No account, and your notes, files, copies and meetings never leave your Mac.</p><p data-t="q2">Once a day I ask this site whether there’s a newer me.</p>
+    </div>
   </div>
+</section>
+
+<section class="ask" data-sky="#0B2145" data-ink="#EAF1F7" data-head="00">
+  <h2 data-t="ask">Ask me</h2>
+  <dl>
+    <div><dt data-t="k1">What is a notch?</dt><dd data-t="v1">The black cutout at the top of a MacBook’s screen, with the camera in it. That’s where I live. Bring the pointer there and it opens.</dd></div>
+    <div><dt data-t="k2">Really free?</dt><dd data-t="v2">Yes. No trial, no account, no ads.</dd></div>
+    <div><dt data-t="k3">My Mac has no notch</dt><dd data-t="v3">Then I make myself a small one at the top of the screen. It only has to be a Mac with an Apple chip.</dd></div>
+    <div><dt data-t="k4">Like the Dynamic Island on an iPhone?</dt><dd data-t="v4">Close. The timer stays in sight, and everything else opens from there. The difference: somebody lives in this one.</dd></div>
+  </dl>
 </section>
 
 </main>
 <footer><span data-t="name">Lobera is Spanish for a wolf’s den.</span></footer>
 <script src="words.js"></script>
 <script src="site.js" type="module"></script>
+
 </body>
 </html>

@@ -6,16 +6,18 @@ let language = "en", stop = document.querySelector(".hero"), chosen = null, leav
 
 /* Words: English is in the page, the others in words.js. */
 const marked = all("[data-t]");
-words.en = { ...words.en, title: document.title };
+words.en.title ??= document.title;
+// Every language has its own address, and pictures keep coming from the front page's folder whichever address is shown.
+const base = document.querySelector("base"), home = base.href = document.baseURI, address = l => home + (l === "en" ? "" : l + "/");
 for (const e of marked) words.en[e.dataset.t] ??= e.textContent;
 const say = (key, n) => (words[language][key] ?? words.en[key]).replace("%@", n);
 function speak(l) {
   language = document.documentElement.lang = l;
   document.title = say("title");
   for (const e of marked) e.textContent = say(e.dataset.t);
-  for (const b of all("button[lang]")) b.setAttribute("aria-pressed", b.lang === l);
+  for (const b of all("a[lang]")) b.setAttribute("aria-current", b.lang === l);
   $("lang").dataset.l = l; $("lang").lastElementChild.textContent = l.toUpperCase();
-  $("lang").setAttribute("aria-label", "Language: " + document.querySelector(`button[lang=${l}]`).textContent);
+  $("lang").setAttribute("aria-label", "Language: " + document.querySelector(`a[lang=${l}]`).textContent);
   for (const i of all("[data-shot]")) i.src = `img/${l}-${i.dataset.shot}.avif`;
   if (!matchMedia("(hover: hover)").matches) $("hint").textContent = say("tap");
   // Nobody can install a Mac app on a phone, so there the button sends the page to the Mac instead.
@@ -24,7 +26,7 @@ function speak(l) {
 }
 for (const a of all("a.get[href$='.dmg']")) if (!isMac) a.onclick = async e => {
   e.preventDefault();
-  const url = location.origin + location.pathname;
+  const url = address(language);
   try {
     if (navigator.share) return await navigator.share({ title: "Lobera", url });
     await navigator.clipboard.writeText(url);
@@ -60,9 +62,11 @@ async function leave(a) {
   setTimeout(() => { a.textContent = say("get"); leaping = false; }, 2500);
 }
 
-for (const b of all("button[lang]")) b.onclick = () => {
-  speak(b.lang); tongues(false); $("lang").focus({ preventScroll: true });
-  history.replaceState(null, "", "?lang=" + b.lang + location.hash);
+document.querySelector(".home").onclick = e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
+for (const b of all("a[lang]")) b.onclick = e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); speak(b.lang); tongues(false); $("lang").focus({ preventScroll: true });
+  history.replaceState(null, "", address(b.lang));
 };
 
 function tongues(open) { $("tongues").hidden = !open; $("lang").setAttribute("aria-expanded", open); }
@@ -224,5 +228,5 @@ addEventListener("scroll", run, { passive: true }); document.addEventListener("v
 if (!calm) new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); setTable($("feast"), Math.min(1280, Math.round(innerWidth * Math.min(devicePixelRatio, 2) * .6))); } }, { rootMargin: "70% 0px" }).observe($("feast"));
 
 const asked = new URLSearchParams(location.search).get("lang");
-speak([asked, ...navigator.languages.map(l => l.slice(0, 2))].find(l => Object.hasOwn(words, l)) || "en");
+speak([asked, document.documentElement.dataset.lang, ...navigator.languages.map(l => l.slice(0, 2))].find(l => Object.hasOwn(words, l)) || "en");
 draw();
