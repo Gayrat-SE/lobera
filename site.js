@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), all = (q, from = document) => [...from.querySelectorAll(q)];
 const notch = $("notch"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
-let language = "en", stop = document.querySelector(".hero"), chosen = null, leaving;
+let language = "en", stop = document.querySelector(".hero"), chosen = null, leaving, told;
 
 /* Words: English is in the page, the others in words.js. */
 const marked = all("[data-t]");
@@ -43,7 +43,7 @@ for (const a of loads) {
 async function leave(a) {
   if (leaping) return;
   leaping = true; a.textContent = say("loading");
-  const he = $("wolf"), image = he.querySelector("img"), r = image.getBoundingClientRect(), here = !he.classList.contains("gone") && r.bottom > 120 && r.top < innerHeight * .8;
+  const he = $("wolf"), image = he.querySelector("img"), r = image.getBoundingClientRect(), here = !he.classList.contains("gone") && r.bottom > 120 && r.top < innerHeight - 40;
   if (here) { tellHop(say("off")); }
   try {
     const [j] = await Promise.all([jumper().then(async j => (await j.ready(), j)), new Promise(ok => setTimeout(ok, here ? 620 : 0))]);
@@ -54,10 +54,9 @@ async function leave(a) {
       notch: { h: notch.clientHeight }, bump: k => notch.style.transform = k ? `translateX(-50%) scale(${1 + k / 190}, ${1 + Math.max(k, -4) / 50})` : "",
       onstart: () => { if (here) { $("bubble").hidden = true; he.classList.replace("low", "gone"); } },
     });
-    draw();
-    setTimeout(() => { choose("way"); setTimeout(() => { if (chosen === "way" && !notch.matches(":hover")) choose(null); }, 9000); }, 700);
+    setTimeout(() => { choose("way"); clearTimeout(told); told = setTimeout(() => { if (chosen === "way" && !notch.matches(":hover")) choose(null); }, 9000); }, 700);
   } catch (error) { console.warn(error); he.classList.remove("low"); }
-  notch.classList.remove("away"); document.body.classList.remove("leaving");
+  notch.classList.remove("away"); document.body.classList.remove("leaving"); draw();
   setTimeout(() => { a.textContent = say("get"); leaping = false; }, 2500);
 }
 
@@ -70,9 +69,10 @@ function tongues(open) { $("tongues").hidden = !open; $("lang").setAttribute("ar
 $("lang").onclick = () => tongues($("tongues").hidden);
 document.addEventListener("pointerdown", e => { if (!e.target.closest(".langs")) tongues(false); });
 
-/* The notch: what the visitor chose, else what this part of the day shows. */
+/* The notch: what the visitor chose, else what this part of the day shows. Nothing while he is out. */
+const showing = () => notch.classList.contains("away") ? null : chosen ?? stop.dataset.play ?? null;
 function draw() {
-  const scene = chosen ?? stop.dataset.play ?? null, open = scene !== null;
+  const scene = showing(), open = scene !== null;
   notch.classList.toggle("open", open);
   notch.classList.toggle("pic", ["clipboard", "system", "music"].includes(scene));
   document.body.classList.toggle("opened", open);
@@ -111,7 +111,7 @@ function look() {
   const s = parts.find(s => s.getBoundingClientRect().bottom > innerHeight * .55) ?? parts.at(-1);
   if (s === stop) return;
   stop = s;
-  if (!leaping) $("wolf").classList.remove("gone");
+  if (!notch.classList.contains("away")) $("wolf").classList.remove("gone");
   document.body.style.setProperty("--sky", stop.dataset.sky);
   document.body.style.setProperty("--ink", stop.dataset.ink);
   if (chosen && !holding()) choose(null); else draw();
@@ -210,10 +210,9 @@ $("field").addEventListener("pointerdown", () => $("tip").hidden = true);
 /* One clock for everything that moves, and it stops when nothing of it can be seen. */
 let ticking = false, before = 0;
 const inView = box => { const r = box.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-const awake = () => tables.filter(t => t.box.id === "petbowl" ? scene() === "pet" : inView(t.box));
-const scene = () => chosen ?? stop.dataset.play ?? null;
+const awake = () => tables.filter(t => t.box.id === "petbowl" ? showing() === "pet" : inView(t.box));
 function tick(ms) {
-  const eating = awake(), playing = game && scene() === "game", dt = Math.min(Math.max((ms - before) / 1000, 0), .05);
+  const eating = awake(), playing = game && showing() === "game", dt = Math.min(Math.max((ms - before) / 1000, 0), .05);
   before = ms;
   for (const t of eating) t.table.frame(ms);
   if (playing) { game.frame(dt); if (game.score) $("tip").hidden = true; }
