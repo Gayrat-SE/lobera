@@ -31,6 +31,36 @@ for (const a of all("a.get[href$='.dmg']")) if (!isMac) a.onclick = async e => {
     a.textContent = say("copied");
   } catch (error) { if (error.name !== "AbortError") location.href = a.href; }
 };
+
+/* On a Mac the download starts by itself, and he sets off: out of the page and into the notch. Once in, he stays there until the page is left behind. */
+const loads = isMac && !calm ? all("a.get[href$='.dmg']") : [];
+let leaping = false;
+const jumper = () => import("./jump.js");
+for (const a of loads) {
+  for (const e of ["pointerenter", "focus"]) a.addEventListener(e, () => jumper().then(j => j.ready()).catch(() => {}), { once: true });
+  a.addEventListener("click", () => leave(a));
+}
+async function leave(a) {
+  if (leaping) return;
+  leaping = true; a.textContent = say("loading");
+  const he = $("wolf"), image = he.querySelector("img"), r = image.getBoundingClientRect(), here = !he.classList.contains("gone") && r.bottom > 120 && r.top < innerHeight * .8;
+  if (here) { tellHop(say("off")); }
+  try {
+    const [j] = await Promise.all([jumper().then(async j => (await j.ready(), j)), new Promise(ok => setTimeout(ok, here ? 620 : 0))]);
+    choose(null); notch.classList.add("away"); document.body.classList.add("leaving"); const q = image.getBoundingClientRect(); if (here) { he.classList.remove("hop"); he.classList.add("low"); }
+    await new Promise(ok => setTimeout(ok, 260));
+    await j.jump({
+      from: here ? { x: q.left + q.width * .54, y: q.bottom - q.height * .03, tall: q.height * .95, flip: q.left + q.width / 2 > innerWidth / 2 } : null,
+      notch: { h: notch.clientHeight }, bump: k => notch.style.transform = k ? `translateX(-50%) scale(${1 + k / 190}, ${1 + Math.max(k, -4) / 50})` : "",
+      onstart: () => { if (here) { $("bubble").hidden = true; he.classList.replace("low", "gone"); } },
+    });
+    draw();
+    setTimeout(() => { choose("way"); setTimeout(() => { if (chosen === "way" && !notch.matches(":hover")) choose(null); }, 9000); }, 700);
+  } catch (error) { console.warn(error); he.classList.remove("low"); }
+  notch.classList.remove("away"); document.body.classList.remove("leaving");
+  setTimeout(() => { a.textContent = say("get"); leaping = false; }, 2500);
+}
+
 for (const b of all("button[lang]")) b.onclick = () => {
   speak(b.lang); tongues(false); $("lang").focus({ preventScroll: true });
   history.replaceState(null, "", "?lang=" + b.lang + location.hash);
@@ -81,6 +111,7 @@ function look() {
   const s = parts.find(s => s.getBoundingClientRect().bottom > innerHeight * .55) ?? parts.at(-1);
   if (s === stop) return;
   stop = s;
+  if (!leaping) $("wolf").classList.remove("gone");
   document.body.style.setProperty("--sky", stop.dataset.sky);
   document.body.style.setProperty("--ink", stop.dataset.ink);
   if (chosen && !holding()) choose(null); else draw();
@@ -149,12 +180,15 @@ let bubbleRest, phrase = -1;
 $("wolf").onclick = () => {
   const phrases = words[language].phrases;
   phrase = (phrase + 1) % phrases.length;
-  $("bubble").textContent = phrases[phrase];
+  tellHop(phrases[phrase]);
+};
+function tellHop(text) {
+  $("bubble").textContent = text;
   $("bubble").hidden = false;
   $("wolf").classList.remove("hop"); void $("wolf").offsetWidth; $("wolf").classList.add("hop");
   clearTimeout(bubbleRest);
   bubbleRest = setTimeout(() => { $("bubble").hidden = true; $("wolf").classList.remove("hop"); }, 2400);
-};
+}
 
 /* Three ball games, drawn by top.js on the app's own field. */
 let games = null, game = null, kind = 0, best = [0, 0, 0];

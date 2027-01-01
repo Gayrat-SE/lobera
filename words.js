@@ -1,6 +1,8 @@
 // Words of the page. English sentences are in index.html itself.
 const words = {
  "en": {
+  "loading": "Downloading…",
+  "off": "I’m off!",
   "pet": "Wolf",
   "timer": "Timer",
   "food": "Food",
@@ -34,12 +36,16 @@ const words = {
   "hop": "Hop!"
  },
  "uz": {
+  "loading": "Yuklanyapti…",
+  "off": "Ketdim!",
+  "way": "Yo‘ldaman",
+  "wayb": "Faylni ochsangiz, ekraningiz pastidan yurib kelaman.",
   "title": "Lobera: MacBook kamerasi yonidagi bo‘ri",
   "hint": "Shu yerga olib boring",
   "h1": "Kamerangiz yoniga ko‘chib keldim",
   "lead": "Men bo‘ri bolasiman, uyimning nomi Lobera. Taymeringizni yuritaman, eslatma, nusxa va fayllaringizni saqlab turaman, qo‘shiqni almashtiraman. Pul olmayman. Osh olaman.",
   "get": "Mac uchun yuklab olish",
-  "needs": "Mac uchun bepul ilova, 22 MB. Apple chipli MacBook, macOS 14 yoki yangiroq.",
+  "needs": "Mac uchun bepul ilova, 21 MB. Apple chipli MacBook, macOS 14 yoki yangiroq.",
   "a1": "Siz ishlang, men yuguraman",
   "a2": "25 daqiqa qo‘ying. Vaqt tugaguncha to‘xtamayman, tugasa uvillayman. Tepadagisini yoqib ko‘ring, u haqiqiy.",
   "b1": "Yo‘qotdim demang, menda",
@@ -104,12 +110,16 @@ const words = {
   "hop": "Hop!"
  },
  "ru": {
+  "loading": "Скачивается…",
+  "off": "Я пошёл!",
+  "way": "Я уже в пути",
+  "wayb": "Откройте файл, и я выйду снизу экрана.",
   "title": "Lobera: волк в вырезе MacBook",
   "hint": "Наведите сюда",
   "h1": "Я поселился у вашей камеры",
   "lead": "Я волчонок, а моё логово называется Lobera. Веду ваш таймер, храню заметки, копии и файлы, переключаю песни. Денег не беру. Беру пловом.",
   "get": "Скачать для Mac",
-  "needs": "Бесплатное приложение для Mac, 22 MB. Для MacBook с чипом Apple, macOS 14 или новее.",
+  "needs": "Бесплатное приложение для Mac, 21 MB. Для MacBook с чипом Apple, macOS 14 или новее.",
   "a1": "Вы работайте, я побегу",
   "a2": "Поставьте 25 минут. Не остановлюсь, пока время не выйдет, а потом завою. Запустите таймер наверху: он настоящий.",
   "b1": "Не потеряли. У меня оно.",
@@ -174,12 +184,16 @@ const words = {
   "hop": "Оп!"
  },
  "es": {
+  "loading": "Descargando…",
+  "off": "¡Me voy!",
+  "way": "Voy de camino",
+  "wayb": "Abre el archivo y entraré por abajo de la pantalla.",
   "title": "Lobera: un lobo en el notch de tu MacBook",
   "hint": "Apunta aquí arriba",
   "h1": "Me he mudado a tu notch",
   "lead": "Soy un lobezno y mi guarida se llama Lobera. Llevo tu temporizador, guardo tus notas, copias y archivos, y cambio de canción. No cobro dinero. Cobro en plov.",
   "get": "Descargar para Mac",
-  "needs": "App gratuita para Mac, 22 MB. Para MacBook con chip de Apple, macOS 14 o posterior.",
+  "needs": "App gratuita para Mac, 21 MB. Para MacBook con chip de Apple, macOS 14 o posterior.",
   "a1": "Tú trabaja, yo corro",
   "a2": "Pon 25 minutos. No paro hasta que se acaben, y entonces aúllo. Prueba el de arriba: es de verdad.",
   "b1": "No lo has perdido. Lo tengo yo.",
@@ -244,12 +258,16 @@ const words = {
   "hop": "¡Hop!"
  },
  "it": {
+  "loading": "Scarico…",
+  "off": "Vado!",
+  "way": "Sono in viaggio",
+  "wayb": "Apri il file e arriverò dal basso dello schermo.",
   "title": "Lobera: un lupo nel notch del MacBook",
   "hint": "Punta qui sopra",
   "h1": "Mi sono trasferito nel tuo notch",
   "lead": "Sono un lupacchiotto e la mia tana si chiama Lobera. Tengo il tuo timer, custodisco note, copie e file, e cambio canzone. Non voglio soldi. Voglio plov.",
   "get": "Scarica per Mac",
-  "needs": "App gratuita per Mac, 22 MB. Per MacBook con chip Apple, macOS 14 o successivo.",
+  "needs": "App gratuita per Mac, 21 MB. Per MacBook con chip Apple, macOS 14 o successivo.",
   "a1": "Tu lavora, io corro",
   "a2": "Imposta 25 minuti. Non mi fermo finché non finiscono, e poi ululo. Avvia quello in alto: funziona davvero.",
   "b1": "Non l’hai perso. Ce l’ho io.",

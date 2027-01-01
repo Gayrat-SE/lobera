@@ -54,6 +54,8 @@ h1, h2, .time { font-family: var(--poster); font-stretch: condensed; font-weight
 .head b { align-self: center; position: absolute; left: 50px; color: var(--glow); font-size: 12px; line-height: 1; } .head sup { font-size: 15px; vertical-align: 6px; }
 .head span { width: 62px; height: 34px; display: grid; place-content: center; text-align: center; color: var(--glow); font-size: 12px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: pre; }
 .open .head { opacity: 0; pointer-events: none; }
+/* He is out: a small dark den, and nobody in it. */
+.notch.away { width: 190px; pointer-events: none; } .away .head { opacity: 0; }
 .scene { position: absolute; top: 0; left: 50%; width: var(--w); height: 230px; margin-left: calc(var(--w) / -2); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
 .scene.on { opacity: 1; visibility: visible; }
 .scene.shot img { position: absolute; top: 0; left: calc(var(--w) * -.0387); width: calc(var(--w) * 1.0774); max-width: none; }
@@ -84,7 +86,7 @@ h1, h2, .time { font-family: var(--poster); font-stretch: condensed; font-weight
 
 .hint { position: absolute; top: 46px; left: 50%; display: flex; gap: 8px; font-weight: 700; margin-left: 14px; transition: opacity .3s; }
 .hint svg { width: 34px; height: 44px; margin-top: -4px; }
-.opened .hint { opacity: 0; }
+.opened .hint, .leaving .hint { opacity: 0; }
 
 .hero { min-height: 100svh; padding: 110px 4vw 5vh; display: grid; grid-template-columns: 56% 1fr; align-items: end; gap: 2vw; position: relative; }
 h1 { font-size: var(--h1, 11.2vw); line-height: .86; margin-bottom: 28px; }
@@ -95,6 +97,8 @@ h1 { font-size: var(--h1, 11.2vw); line-height: .86; margin-bottom: 28px; }
 .wolf img { position: relative; width: auto; height: auto; max-width: 100%; max-height: min(72svh, 640px); }
 .hero .wolf { cursor: pointer; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
 .hero .wolf.hop { animation: hop .42s ease-out; }
+.hero .wolf.low { animation: none; transform: scale(1.06, .84); transition: transform .24s ease-in; }
+.hero .wolf.gone { visibility: hidden; cursor: default; }
 @keyframes breathe { 50% { transform: scaleY(1.012); } }
 @keyframes hop { 35% { transform: translateY(-26px) scaleY(1.03); } 80% { transform: scaleY(.97); } }
 .bubble { position: absolute; z-index: 2; left: 0; top: -14px; background: #fff; color: var(--dark); font-weight: 700; padding: 9px 16px; border-radius: 14px 14px 14px 3px; white-space: nowrap; }
@@ -178,6 +182,7 @@ footer { padding: 22px 4vw 34px; display: flex; flex-wrap: wrap; gap: 8px 22px; 
     <div class="scene" data-scene="game"><div class="pick" id="games"><button data-to="pet" data-t="pet">Wolf</button><button data-game="0" data-t="penalty">Penalty</button><button data-game="1" data-t="heads">Headers</button><button data-game="2" data-t="fetch">Fetch</button></div>
       <div class="field"><canvas id="field" width="1144" height="348"></canvas><p class="tip" id="tip"></p></div></div>
     <div class="scene live" data-scene="meeting"><img src="img/b-10.avif" alt=""><div class="card" style="text-align:center"><p style="color:var(--glow)" data-t="soon">In 5 min</p><p style="font-size:19px;font-weight:700" data-t="call">Design review</p><p style="color:#97A5B4">15:00</p></div></div>
+    <div class="scene live" data-scene="way"><img src="img/b-01.avif" alt=""><div class="card" style="text-align:center" aria-live="polite"><p style="font-size:19px;font-weight:700" data-t="way">I’m on my way</p><p style="color:#97A5B4;text-wrap:balance" data-t="wayb">Open the file and I’ll walk in at the bottom of your screen.</p></div></div>
     <div class="scene shot" data-scene="clipboard"><img data-shot="clipboard" alt=""></div>
     <div class="scene shot" data-scene="system"><img data-shot="system" alt=""></div>
     <div class="scene shot" data-scene="music"><img data-shot="music" alt=""></div>
@@ -190,8 +195,8 @@ footer { padding: 22px 4vw 34px; display: flex; flex-wrap: wrap; gap: 8px 22px; 
   <div>
     <h1 data-t="h1">I live in your notch now</h1>
     <p data-t="lead">I’m a wolf pup, and my den is called Lobera. I run your timer, keep your notes, copies and files, and skip songs for you. I don’t take money. I take plov.</p>
-    <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.3.1/Lobera-1.3.1.dmg" data-t="get">Download for Mac</a>
-    <p class="small" data-t="needs">A free Mac app, 22 MB. For MacBooks with an Apple chip, macOS 14 or later.</p>
+    <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.4.0/Lobera-1.4.0.dmg" data-t="get">Download for Mac</a>
+    <p class="small" data-t="needs">A free Mac app, 21 MB. For MacBooks with an Apple chip, macOS 14 or later.</p>
   </div>
   <div class="wolf" id="wolf"><div class="bubble" id="bubble" hidden></div><img src="img/b-00.avif" alt="" width="1048" height="1014"></div>
 </header>
@@ -226,7 +231,7 @@ footer { padding: 22px 4vw 34px; display: flex; flex-wrap: wrap; gap: 8px 22px; 
 </section>
 
 <section class="end" id="install" data-sky="#0B2145" data-ink="#EAF1F7" data-head="00">
-  <div><h2 data-t="in">Open the door</h2><a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.3.1/Lobera-1.3.1.dmg" data-t="get">Download for Mac</a><p class="small"><span data-t="ver">Version</span> 1.3.1, 22 MB</p></div>
+  <div><h2 data-t="in">Open the door</h2><a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.4.0/Lobera-1.4.0.dmg" data-t="get">Download for Mac</a><p class="small"><span data-t="ver">Version</span> 1.4.0, 21 MB</p></div>
   <div>
     <ol>
       <li data-t="i1">Open the download and drag Lobera to Applications.</li>
