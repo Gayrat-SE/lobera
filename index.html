@@ -3,180 +3,222 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lobera – a wolf in your MacBook’s notch</title>
-<meta name="description" content="Timer, notes, clipboard history, files, music and a white wolf pup, all in your MacBook’s notch.">
+<title>Lobera: a wolf for your MacBook’s notch</title>
+<meta name="description" content="A free Mac app. Point at the camera and it opens: timer, notes, clipboard, files, music, and a wolf pup who gets hungry.">
+<meta property="og:title" content="Your notch is a wolf’s den now">
+<meta property="og:description" content="Lobera is a free Mac app: timer, notes, clipboard, files and music in the notch, with a wolf pup who gets hungry.">
+<meta property="og:image" content="https://gayrat-se.github.io/lobera/img/share.jpg">
+<meta property="og:url" content="https://gayrat-se.github.io/lobera/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png">
 <style>
-:root { --snow: #F4FBFF; --ice: #CDEAFB; --glow: #8ED8FF; --blue: #1D5BC8; --ink: #06182E; --text: #EAF1F7; --dim: #A3B6CA; }
+:root { --poster: "HelveticaNeue-CondensedBlack", "Helvetica Neue", "Roboto Condensed", "Arial Narrow", sans-serif; --glow: #8ED8FF; --blue: #1D5BC8; --dark: #06182E; --w: min(620px, 100vw); }
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
-body { background: var(--ice); color: var(--ink); font: 18px/1.55 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
-img { display: block; max-width: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--sky, #1D5BC8); color: var(--ink, #fff); font: 500 19px/1.5 "Avenir Next", system-ui, sans-serif; transition: background-color .9s, color .6s; overflow-x: hidden; }
+img { display: block; }
 a { color: inherit; }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-h1, h2 { text-wrap: balance; letter-spacing: -.02em; line-height: 1.08; }
-.wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+h1, h2, .time { font-family: var(--poster); font-stretch: condensed; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; }
+[hidden] { display: none !important; }
 
-/* The top of the page is the top of a Mac's screen. */
-.top { text-align: center; padding-bottom: 88px; background: linear-gradient(var(--snow), var(--ice) 620px); }
-.panel { position: relative; width: min(1002px, 100%); aspect-ratio: 1336 / 508; margin-inline: auto; transform-origin: 50% 0; animation: open .55s cubic-bezier(.2, 1.15, .4, 1) .35s backwards; }
-.panel img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .2s; }
-.panel img.on { opacity: 1; }
-@keyframes open { from { transform: scale(.3, .13); } }
-.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-inline: 20px; }
-.tabs button { background: none; padding: 9px 16px; border-radius: 99px; font-weight: 600; }
-.tabs button:hover { background: #1d5bc81f; }
-.tabs button[aria-pressed=true] { background: var(--ink); color: var(--glow); }
-h1 { font-size: clamp(40px, 7vw, 76px); font-weight: 800; margin: 56px auto 20px; max-width: 15ch; }
-.lead { font-size: 21px; max-width: 46ch; margin: 0 auto 32px; }
-.get { display: inline-block; background: var(--blue); color: #fff; text-decoration: none; font-weight: 700; font-size: 19px; padding: 16px 30px; border-radius: 99px; }
-.get:hover { background: #1549A6; }
-.small { font-size: 15px; margin-top: 14px; }
+/* The page's top edge is a Mac's menu bar, and the notch in it is the app, working. */
+.bar { position: fixed; z-index: 9; inset: 0 0 auto; height: 34px; padding: 0 22px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.bar a { text-decoration: none; }
+.codes { display: flex; gap: 2px; }
+.codes button { padding: 4px 8px; opacity: .65; }
+.codes button:hover, .codes button[aria-pressed=true] { opacity: 1; }
+.codes button[aria-pressed=true] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
-.moods { background: linear-gradient(#030B17, #0B2A52); color: var(--text); padding: 96px 0; }
-h2 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 800; }
-.moods h2 + p { color: var(--dim); max-width: 52ch; margin-top: 16px; }
-.pack { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px 20px; margin-top: 56px; }
-.pack img { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; }
-.pack figcaption { text-align: center; margin-top: 12px; font-weight: 600; font-size: 17px; }
+.notch { position: fixed; z-index: 10; top: 0; left: 50%; width: 262px; height: 34px; transform: translateX(-50%); color: #EAF1F7; font: 600 13px/1.3 system-ui, sans-serif; transition: width .42s cubic-bezier(.3, 1.22, .5, 1), height .42s cubic-bezier(.3, 1.22, .5, 1); }
+.notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 9px; height: 9px; background: radial-gradient(circle at 0 100%, #0000 8.5px, #000 9px); left: -9px; }
+.notch::after { left: auto; right: -9px; transform: scaleX(-1); }
+.clip { position: absolute; inset: 0; overflow: hidden; background: #000; border-radius: 0 0 11px 11px; transition: border-radius .3s, box-shadow .4s; }
+.notch.open { width: var(--w); height: 230px; }
+.notch.open .clip { border-radius: 0 0 26px 26px; box-shadow: 0 10px 34px #0006; }
+.head { position: absolute; inset: 0; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; transition: opacity .15s; }
+.head img { height: 31px; margin-left: 12px; }
+.head span { width: 62px; height: 34px; display: grid; place-content: center; text-align: center; color: var(--glow); font-size: 12px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: pre; }
+.open .head { opacity: 0; pointer-events: none; }
+.scene { position: absolute; top: 0; left: 50%; width: var(--w); height: 230px; margin-left: calc(var(--w) / -2); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+.scene.on { opacity: 1; visibility: visible; }
+.scene.shot img { position: absolute; top: 0; left: calc(var(--w) * -.0387); width: calc(var(--w) * 1.0774); max-width: none; }
+.live { padding: 40px 24px 18px; display: grid; grid-template-columns: 38% 1fr; gap: 14px; }
+.live > img { width: 100%; height: 172px; object-fit: contain; object-position: 50% 100%; }
+.pick { position: absolute; top: 5px; left: 20px; display: flex; gap: 2px; }
+.pick button { padding: 3px 9px; border-radius: 8px; color: #97A5B4; }
+.pick button[aria-pressed=true] { background: #212C38; color: var(--glow); }
+.card { background: #10171F; border-radius: 18px; padding: 14px 16px; display: grid; align-content: center; gap: 10px; min-width: 0; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > button { flex: 1; min-height: 32px; border-radius: 99px; background: #212C38; padding: 0 8px; }
+.row > button.main { background: var(--blue); }
+.row > button:hover { filter: brightness(1.18); }
+.row > button[aria-pressed=true] { box-shadow: inset 0 0 0 1.5px var(--glow); color: var(--glow); }
+.meter { display: grid; grid-template-columns: 82px 1fr; align-items: center; }
+.meter i { height: 8px; border-radius: 9px; background: #212C38; overflow: hidden; }
+.meter i::after { content: ""; display: block; height: 100%; width: calc(var(--v) * 100%); background: linear-gradient(90deg, var(--blue), var(--glow)); border-radius: 9px; transition: width .4s; }
+.says { min-height: 17px; text-align: center; color: var(--glow); }
+.clock { font-size: 46px; line-height: 1; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.field { position: absolute; inset: 40px 24px 16px; background: #10171F; border-radius: 18px; overflow: hidden; touch-action: none; cursor: pointer; user-select: none; }
+.field > img { position: absolute; left: 0; bottom: 3px; width: 116px; height: 84px; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+.field > svg { position: absolute; left: 0; top: 0; width: 36px; height: 36px; pointer-events: none; }
+.score { position: absolute; inset: 0; display: grid; place-content: center; font-size: 76px; font-weight: 800; color: #212C38; }
+.tip { position: absolute; inset: 12px 0 auto; text-align: center; color: #97A5B4; }
+.over { position: absolute; inset: 0; margin: auto; width: 270px; height: 100px; background: #000d; border-radius: 16px; padding: 14px; display: grid; gap: 10px; align-content: center; text-align: center; font-size: 15px; }
+.over .row { font-size: 13px; }
 
-.facts { padding: 96px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
-.facts dl { display: grid; gap: 22px; }
-.facts dt { font-weight: 800; font-size: 20px; }
-.install { background: var(--ink); color: var(--text); border-radius: 28px; padding: 36px; }
-.install h2 { font-size: 28px; }
-.install ol { padding-left: 1.2em; margin: 18px 0 26px; display: grid; gap: 10px; }
-.install .get { background: var(--glow); color: var(--ink); }
-.install .get:hover { background: #B9E7FF; }
-.install .small { color: var(--dim); }
-footer { padding: 28px 0 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 15px; border-top: 2px solid #06182e22; }
-footer img { width: 40px; }
-.lang { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
-.lang button { background: none; border-radius: 99px; padding: 8px 14px; font-weight: 600; }
-.lang button:hover { background: #1d5bc81f; }
-.lang button[aria-pressed=true] { background: var(--ink); color: var(--glow); }
-.more { padding: 96px 0 0; }
-.more ul { list-style: none; padding: 0; margin-top: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; }
-.more h3 { font-size: 22px; font-weight: 800; }
-.give { background: var(--ink); color: var(--text); border-radius: 28px; padding: 32px 40px; margin-bottom: 72px; display: flex; align-items: center; gap: 36px; }
-.give img { width: 210px; }
-.give h2 { font-size: 30px; }
-.give p { margin: 10px 0 20px; color: var(--dim); }
-.give .get { background: var(--glow); color: var(--ink); }
-.give .get:hover { background: #B9E7FF; }
+.hint { position: absolute; top: 46px; left: 50%; display: flex; gap: 8px; font-weight: 700; margin-left: 14px; transition: opacity .3s; }
+.hint svg { width: 34px; height: 44px; margin-top: -4px; }
+.opened .hint { opacity: 0; }
 
-@media (max-width: 820px) { .lang { margin: 0 -14px; } .pack { grid-template-columns: 1fr 1fr; } .facts, .more ul { grid-template-columns: 1fr; } .facts { gap: 48px; } .give { flex-direction: column; text-align: center; padding: 28px; } .tabs { margin-top: 14px; } .tabs button { padding: 9px 13px; font-size: 16px; } }
-@media (prefers-reduced-motion: reduce) { .panel { animation: none; } .panel img { transition: none; } html { scroll-behavior: auto; } }
+.hero { min-height: 100svh; padding: 110px 4vw 5vh; display: grid; grid-template-columns: 56% 1fr; align-items: end; gap: 2vw; position: relative; }
+h1 { font-size: var(--h1, 11.2vw); line-height: .86; margin-bottom: 28px; }
+:lang(uz) { --h1: 9.6vw; } :lang(ru) { --h1: 8.3vw; } :lang(uz) h1, :lang(ru) h1 { line-height: .93; } :lang(uz) .end h2, :lang(ru) .end h2 { line-height: .95; } :lang(es) { --h1: 10.6vw; } :lang(it) { --h1: 10.4vw; }
+.hero p { max-width: 33em; }
+.wolf { position: relative; justify-self: center; z-index: 1; }
+.wolf::before { content: ""; position: absolute; inset: auto 2% -3% 2%; height: 9%; background: radial-gradient(closest-side, #020A1866, #0000); }
+.wolf img { position: relative; width: auto; height: auto; max-width: 100%; max-height: min(72svh, 640px); }
+.hero .wolf { cursor: pointer; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+.hero .wolf.hop { animation: hop .42s ease-out; }
+@keyframes breathe { 50% { transform: scaleY(1.012); } }
+@keyframes hop { 35% { transform: translateY(-26px) scaleY(1.03); } 80% { transform: scaleY(.97); } }
+.bubble { position: absolute; z-index: 2; left: 0; top: -14px; background: #fff; color: var(--dark); font-weight: 700; padding: 9px 16px; border-radius: 14px 14px 14px 3px; white-space: nowrap; }
+.get { display: inline-block; background: #fff; color: var(--dark); font-weight: 700; font-size: 20px; text-decoration: none; padding: 15px 24px; border-radius: 12px; margin: 26px 0 12px; }
+.get:hover { background: var(--glow); }
+.small { font-size: 15px; opacity: .85; }
+
+.stop { min-height: 104svh; padding: 262px 4vw 7vh; display: grid; grid-template-columns: 1fr 46%; grid-template-rows: auto auto; align-content: end; column-gap: 3vw; }
+.time { grid-area: 1 / 1 / 2 / 3; font-size: clamp(120px, 23vw, 380px); line-height: .78; }
+.stop .wolf { grid-area: 1 / 2 / 3 / 3; align-self: end; }
+.stop .wolf img { max-height: min(62svh, 600px); }
+.text { grid-area: 2 / 1; margin-top: 34px; max-width: 31em; }
+.stop:nth-of-type(odd) { grid-template-columns: 46% 1fr; }
+.stop:nth-of-type(odd) .time { text-align: right; }
+.stop:nth-of-type(odd) .wolf { grid-area: 1 / 1 / 3 / 2; }
+.stop:nth-of-type(odd) .text { grid-area: 2 / 2; justify-self: end; }
+h2 { font-size: clamp(34px, 4.1vw, 62px); line-height: .98; margin-bottom: 14px; }
+.try { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; margin: 16px 22px 0 0; }
+.try:hover { text-decoration-thickness: 4px; }
+
+.end { padding: 24vh 4vw 9vh; display: grid; grid-template-columns: 1.15fr 1fr; gap: 6vw; align-items: start; }
+.end h2 { font-size: clamp(64px, 10.5vw, 170px); line-height: .84; }
+ol { padding-left: 1.1em; display: grid; gap: 16px; }
+ol li::marker { font-family: var(--poster); font-weight: 900; color: var(--glow); }
+.quiet { margin-top: 30px; padding-top: 22px; border-top: 1px solid #ffffff38; display: grid; gap: 8px; font-size: 17px; }
+.give { padding: 0 4vw 9vh; display: flex; align-items: end; gap: 36px; }
+.give img { width: 250px; }
+footer { padding: 22px 4vw 34px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 15px; border-top: 1px solid #ffffff38; }
+footer .names { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+footer .names button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 820px) {
+  body { font-size: 18px; }
+  .codes { display: none; }
+  .notch { width: 196px; } .head img { margin-left: 9px; } .head span { width: 58px; }
+  .bar { padding: 0 14px; }
+  .scene.shot { height: calc(var(--w) * .371); } .notch.open.pic { height: calc(var(--w) * .371); }
+  .live { padding: 40px 12px 14px; grid-template-columns: 30% 1fr; gap: 8px; } .pick { left: 8px; } .pick button { padding: 3px 6px; } .field { inset: 40px 12px 14px; }
+  .card { padding: 12px; } .meter { grid-template-columns: 66px 1fr; }
+  .hero { grid-template-columns: 1fr; padding: 104px 20px 24px; align-content: space-between; }
+  h1 { font-size: calc(var(--h1, 11.2vw) * 1.56); margin-bottom: 18px; }
+  .hero .wolf { order: 2; } .hero .wolf img { max-height: 31svh; } .hint { white-space: nowrap; margin-left: -28px; }
+  .stop, .stop:nth-of-type(odd) { grid-template-columns: 1fr; padding: 250px 20px 40px; min-height: 100svh; }
+  .time, .stop:nth-of-type(odd) .time { grid-area: 1 / 1; font-size: 41vw; text-align: left; }
+  .stop .wolf, .stop:nth-of-type(odd) .wolf { grid-area: 2 / 1; margin-top: -9vw; } .stop .wolf img { max-height: 36svh; }
+  .text, .stop:nth-of-type(odd) .text { grid-area: 3 / 1; justify-self: start; margin-top: 22px; }
+  .end { grid-template-columns: 1fr; padding-inline: 20px; gap: 40px; } .end h2 { font-size: 22vw; }
+  .give { flex-direction: column; align-items: start; padding-inline: 20px; } footer { padding-inline: 20px; } footer .names { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .notch, .clip, body { transition: none; } .hero .wolf, .hero .wolf.hop { animation: none; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="panel" id="panel">
-    <img class="on" src="img/en-home.avif" alt="Lobera: Home" data-page="home">
-    <img src="img/en-timer.avif" alt="Lobera: Timer" data-page="timer">
-    <img src="img/en-notes.avif" alt="Lobera: Notes" data-page="notes">
-    <img src="img/en-clipboard.avif" alt="Lobera: Clipboard" data-page="clipboard">
-    <img src="img/en-shelf.avif" alt="Lobera: File shelf" data-page="shelf">
-    <img src="img/en-music.avif" alt="Lobera: Music" data-page="music">
-    <img src="img/en-pet.avif" alt="Lobera: Wolf" data-page="pet">
-    <img src="img/en-system.avif" alt="Lobera: System" data-page="system">
+<div class="bar"><a href="#top">Lobera</a><div class="codes" role="group" aria-label="Language"><button lang="en">EN</button><button lang="uz">UZ</button><button lang="ru">RU</button><button lang="es">ES</button><button lang="it">IT</button></div></div>
+
+<div class="notch" id="notch"><div class="clip">
+  <button class="head" id="head" aria-expanded="false" aria-controls="inside" aria-label="Lobera"><img src="img/h-00.avif" alt=""><span id="beside"></span></button>
+  <div id="inside" inert>
+    <div class="scene live" data-scene="pet"><div class="pick"><button data-to="pet" data-t="pet" aria-pressed="true">Wolf</button><button data-to="timer" data-t="timer">Timer</button></div>
+      <img id="petwolf" src="img/b-01.avif" alt="">
+      <div class="card"><div class="meter"><span data-t="food">Food</span><i id="food"></i></div><div class="meter"><span data-t="mood">Mood</span><i id="joy"></i></div>
+        <p class="says" id="says" aria-live="polite"></p>
+        <div class="row"><button class="main" id="feed" data-t="feed">Feed</button><button data-to="game" data-t="ball">Play ball</button></div></div></div>
+    <div class="scene live" data-scene="timer"><div class="pick"><button data-to="pet" data-t="pet">Wolf</button><button data-to="timer" data-t="timer" aria-pressed="true">Timer</button></div>
+      <img id="timerwolf" src="img/b-00.avif" alt="">
+      <div class="card"><div class="clock" id="clock" role="timer">25:00</div><div class="row" id="lengths"><button data-min="5">5</button><button data-min="15">15</button><button data-min="25" aria-pressed="true">25</button><button data-min="50">50</button></div>
+        <div class="row"><button class="main" id="go" data-t="start">Start</button></div></div></div>
+    <div class="scene" data-scene="game"><div class="field" id="field"><div class="score" id="score"></div><p class="tip" id="tip" data-t="tip">Press the ball, don’t let it fall!</p>
+      <img id="runner" src="img/b-04.avif" alt="">
+      <svg id="ball" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17.5" fill="#fff"/><path d="M18 11l6.6 4.8-2.5 7.8h-8.2l-2.5-7.8zM18 .5l5 3.5-5 3.6L13 4zM35 14l1 7-5-1.500-1.800-6zM1 14l4.800-.5L5 19.500 0 21zM8 32.500l1.800-5.500 6 1.500v6.500zM28 32.500l-1.800-5.500-6 1.500v6.500z" fill="#06182E"/></svg>
+      <div class="over" id="over" hidden><p id="result"></p><div class="row"><button class="main" id="again" data-t="again">Play again</button><button data-to="pet" data-t="enough">Enough</button></div></div></div></div>
+    <div class="scene live" data-scene="meeting"><img src="img/b-10.avif" alt=""><div class="card" style="text-align:center"><p style="color:var(--glow)" data-t="soon">In 5 min</p><p style="font-size:19px;font-weight:700" data-t="call">Design review</p><p style="color:#97A5B4">15:00</p></div></div>
+    <div class="scene shot" data-scene="clipboard"><img data-shot="clipboard" alt=""></div>
+    <div class="scene shot" data-scene="system"><img data-shot="system" alt=""></div>
+    <div class="scene shot" data-scene="music"><img data-shot="music" alt=""></div>
   </div>
-  <div class="tabs" id="tabs">
-    <button aria-pressed="true" data-go="home" data-t="home">Home</button>
-    <button aria-pressed="false" data-go="timer" data-t="timer">Timer</button>
-    <button aria-pressed="false" data-go="notes" data-t="notes">Notes</button>
-    <button aria-pressed="false" data-go="clipboard" data-t="clipboard">Clipboard</button>
-    <button aria-pressed="false" data-go="shelf" data-t="shelf">File shelf</button>
-    <button aria-pressed="false" data-go="music" data-t="music">Music</button>
-    <button aria-pressed="false" data-go="pet" data-t="pet">Wolf</button>
-    <button aria-pressed="false" data-go="system" data-t="system">System</button>
-  </div>
-  <div class="wrap">
-    <h1 data-t="h1">A wolf lives in your notch</h1>
-    <p class="lead" data-t="lead">Move the pointer to your MacBook’s camera. Your timer, notes, clipboard, files and music open right there.</p>
+</div></div>
+
+<main id="top">
+<header class="hero" data-sky="#1D5BC8" data-ink="#fff" data-head="00">
+  <div class="hint"><svg viewBox="0 0 34 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M28 40C12 36 7 22 9 5M3 12l6-8 7 7"/></svg><span id="hint" data-t="hint" style="align-self:end">Point up here</span></div>
+  <div>
+    <h1 data-t="h1">Your notch is a wolf’s den now</h1>
+    <p data-t="lead">Lobera is a free Mac app. Point at the camera and it opens: timer, notes, clipboard, files, music. And a wolf pup who gets hungry.</p>
     <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.2.0/Lobera-1.2.0.dmg" data-t="get">Download for Mac</a>
-    <p class="small" data-t="needs">Version 1.2.0, 19 MB. macOS 14 or later, MacBook with an Apple chip. In English, Uzbek, Russian, Spanish and Italian.</p>
+    <p class="small" data-t="needs">Free, 19 MB. For MacBooks with an Apple chip, macOS 14 or later.</p>
   </div>
+  <div class="wolf" id="wolf"><div class="bubble" id="bubble" hidden></div><img src="img/b-00.avif" alt="" width="1048" height="1014"></div>
 </header>
 
-<section class="moods"><div class="wrap">
-  <h2 data-t="knows">He knows what’s going on</h2>
-  <p data-t="knows2">The wolf changes with your timer, your music and your Mac. He runs, dances and howls. Click him and he answers.</p>
-  <div class="pack">
-    <figure><img loading="lazy" src="img/w-05.avif" alt=""><figcaption data-t="m1">Timer running</figcaption></figure>
-    <figure><img loading="lazy" src="img/w-10.avif" alt=""><figcaption data-t="m2">Last minute</figcaption></figure>
-    <figure><img loading="lazy" src="img/w-15.avif" alt=""><figcaption data-t="m3">Time for plov</figcaption></figure>
-    <figure><img loading="lazy" src="img/w-07.avif" alt=""><figcaption data-t="m4">Music playing</figcaption></figure>
-    <figure><img loading="lazy" src="img/w-12.avif" alt=""><figcaption data-t="m5">Battery low</figcaption></figure>
-    <figure><img loading="lazy" src="img/w-13.avif" alt=""><figcaption data-t="m6">Charging</figcaption></figure>
-    <figure><img loading="lazy" src="img/w-18.avif" alt=""><figcaption data-t="m7">Mac too hot</figcaption></figure>
-    <figure><img loading="lazy" src="img/w-02.avif" alt=""><figcaption data-t="m8">Late at night</figcaption></figure>
-  </div>
-</div></section>
-
-<section class="wrap more">
-  <h2 data-t="more">Feed him, play with him, work with him</h2>
-  <ul>
-    <li><h3 data-t="f1">He gets hungry</h3><p data-t="f1b">Feed him and play ball. Every day you work with the timer adds to your streak and his level.</p></li>
-    <li><h3 data-t="f2">He watches the heat</h3><p data-t="f2b">Choose a temperature. When your Mac goes above it, the degrees show beside the camera.</p></li>
-    <li><h3 data-t="f3">He remembers meetings</h3><p data-t="f3b">He tells you 5, 10 or 15 minutes before, from your Mac’s calendar.</p></li>
-    <li><h3 data-t="f4">He wears your color</h3><p data-t="f4b">Ice, yellow, burgundy, green, pink or purple.</p></li>
-  </ul>
+<section class="stop" data-sky="#D5EEFC" data-ink="#06182E" data-head="05" data-beside="25:00" data-play="timer">
+  <p class="time">9:00</p><div class="wolf"><img loading="lazy" src="img/b-05.avif" alt="" width="1100" height="672"></div>
+  <div class="text"><h2 data-t="a1">You start, he runs</h2><p data-t="a2">Set 25 minutes and the time stays beside the camera while you work. Start the one above: it’s real.</p></div>
+</section>
+<section class="stop" data-sky="#F3FAFE" data-ink="#06182E" data-head="00" data-play="clipboard">
+  <p class="time">11:20</p><div class="wolf"><img loading="lazy" src="img/b-08.avif" alt="" width="938" height="1016"></div>
+  <div class="text"><h2 data-t="b1">You copied it an hour ago. He still has it.</h2><p data-t="b2">Texts and pictures you copied are one press away, next to your notes and files. It’s off until you turn it on, and passwords are skipped.</p></div>
+</section>
+<section class="stop" data-sky="#8ED8FF" data-ink="#06182E" data-head="00" data-play="pet">
+  <p class="time">13:00</p><div class="wolf"><img loading="lazy" src="img/b-15.avif" alt="" width="930" height="996"></div>
+  <div class="text"><h2 data-t="c1">He eats plov</h2><p data-t="c2">He gets hungry every few hours. Feed him, play ball with him, and every day you work with the timer his level grows.</p><button class="try" data-to="game" data-t="c3">Play ball with him now</button></div>
+</section>
+<section class="stop" data-sky="#3F8FE6" data-ink="#06182E" data-head="10" data-play="meeting">
+  <p class="time">14:55</p><div class="wolf"><img loading="lazy" src="img/b-10.avif" alt="" width="1004" height="992"></div>
+  <div class="text"><h2 data-t="d1">Your call is in five minutes</h2><p data-t="d2">He reads your Mac’s calendar and warns you 5, 10 or 15 minutes before. If there’s a Zoom or Meet link, you join from the notch.</p></div>
+</section>
+<section class="stop" data-sky="#F0643A" data-ink="#1D0700" data-head="18" data-beside="97°" data-play="system">
+  <p class="time">97°</p><div class="wolf"><img loading="lazy" src="img/b-18.avif" alt="" width="1100" height="820"></div>
+  <div class="text"><h2 data-t="e1">Your Mac is hot, and so is he</h2><p data-t="e2">You choose the temperature. Past it, the degrees show beside the camera. Processor, memory, disk and battery are on the same page.</p></div>
+</section>
+<section class="stop" data-sky="#123A86" data-ink="#fff" data-head="00" data-play="music">
+  <p class="time">19:00</p><div class="wolf"><img loading="lazy" src="img/b-07.avif" alt="" width="972" height="1016"></div>
+  <div class="text"><h2 data-t="f1">Work is over, he’s dancing</h2><p data-t="f2">Pause and skip whatever is playing from the notch, even YouTube in a browser tab.</p></div>
+</section>
+<section class="stop" data-sky="#0B2145" data-ink="#EAF1F7" data-head="02">
+  <p class="time">23:00</p><div class="wolf"><img loading="lazy" src="img/b-02.avif" alt="" width="1100" height="836"></div>
+  <div class="text"><h2 data-t="g1">He’s asleep. Your turn.</h2><p data-t="g2">Closed, he uses less than 1% of one processor core, so your battery sleeps too.</p></div>
 </section>
 
-<section class="wrap facts">
+<section class="end" id="install" data-sky="#0B2145" data-ink="#EAF1F7" data-head="00">
+  <div><h2 data-t="in">Let him in</h2><a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.2.0/Lobera-1.2.0.dmg" data-t="get">Download for Mac</a><p class="small"><span data-t="ver">Version</span> 1.2.0, 19 MB</p></div>
   <div>
-    <h2 style="margin-bottom:32px" data-t="stays">It all stays on your Mac</h2>
-    <dl>
-      <div><dt data-t="p1">No account</dt><dd data-t="p1b">Notes, files, meetings and clipboard history are never sent anywhere.</dd></div>
-      <div><dt data-t="p2">Clipboard history is off until you turn it on</dt><dd data-t="p2b">Copies that password managers mark as secret are skipped.</dd></div>
-      <div><dt data-t="p3">Light on battery</dt><dd data-t="p3b">Uses about 1% of one processor core while closed, measured on an M1 Pro.</dd></div>
-    </dl>
-  </div>
-  <div class="install" id="install">
-    <h2 data-t="install">Install</h2>
     <ol>
       <li data-t="i1">Open the download and drag Lobera to Applications.</li>
       <li data-t="i2">Open Lobera from Applications.</li>
       <!--unsigned-->
-      <li data-t="i3">If your Mac says it can’t check the app, close the message, then click “Open Anyway” in System Settings → Privacy &amp; Security. You do this after installing each version, because Apple hasn’t checked the app yet.</li>
+      <li data-t="i3">Your Mac will say it can’t check the app, because Apple hasn’t reviewed it yet. Close the message and click “Open Anyway” in System Settings → Privacy & Security.</li>
       <!--/unsigned-->
     </ol>
-    <a class="get" href="https://github.com/Gayrat-SE/lobera/releases/download/v1.2.0/Lobera-1.2.0.dmg" data-t="dl">Download</a>
+    <div class="quiet"><p data-t="q1">No account. Your notes, files, copies and meetings never leave your Mac.</p><p data-t="q2">Once a day the app asks this site whether there’s a new version. That’s all.</p></div>
   </div>
 </section>
 
-
-<footer class="wrap">
-  <img src="img/icon.png" alt="">
-  <span>Lobera 1.2.0</span>
-  <div class="lang" id="lang" role="group" aria-label="Language">
-    <button lang="en">English</button><button lang="uz">O‘zbekcha</button><button lang="ru">Русский</button><button lang="es">Español</button><button lang="it">Italiano</button>
-  </div>
-</footer>
-<script>
-// English is in the page itself; the others are here.
-const words = {"uz":{"title":"Lobera – MacBook kamerasi yonidagi bo‘ri","home":"Bosh sahifa","timer":"Taymer","notes":"Eslatmalar","clipboard":"Nusxalar","shelf":"Fayl javoni","music":"Musiqa","pet":"Bo‘ri","system":"Tizim holati","h1":"Kamera yonida bo‘ri yashaydi","lead":"Sichqonchani MacBook kamerasi yoniga olib boring: taymer, eslatmalar, nusxalar, fayllar va musiqa shu yerda ochiladi.","get":"Mac uchun yuklab olish","needs":"1.2.0 versiya, 19 MB. macOS 14 yoki yangiroq, Apple chipli MacBook. O‘zbek, ingliz, rus, ispan va italyan tillarida.","knows":"U nima bo‘layotganini biladi","knows2":"Bo‘ri taymeringiz, musiqangiz va Mac holatiga qarab o‘zgaradi. Yuguradi, raqsga tushadi, uvlaydi. Ustiga bossangiz, javob beradi.","m1":"Taymer ketyapti","m2":"Oxirgi daqiqa","m3":"Osh vaqti","m4":"Musiqa chalinyapti","m5":"Batareya kam","m6":"Quvvat olyapti","m7":"Mac qizib ketdi","m8":"Yarim tun","more":"Boqing, o‘ynang, birga ishlang","f1":"Qorni ochadi","f1b":"Osh bering va to‘p o‘ynang. Taymer bilan ishlagan har kuningiz seriyaga va uning darajasiga qo‘shiladi.","f2":"Haroratni kuzatadi","f2b":"Haroratni o‘zingiz tanlaysiz. Mac undan oshsa, gradus kamera yonida ko‘rinadi.","f3":"Uchrashuvni eslatadi","f3b":"Mac taqvimidan olib, 5, 10 yoki 15 daqiqa oldin aytadi.","f4":"Rangini siz tanlaysiz","f4b":"Muz, sariq, burgundiy, yashil, pushti yoki binafsha.","stays":"Hammasi Mac’ingizda qoladi","p1":"Hisob kerak emas","p1b":"Eslatmalar, fayllar, uchrashuvlar va nusxalar internetga yuborilmaydi.","p2":"Nusxalar tarixini o‘zingiz yoqasiz","p2b":"Parol menejerlari maxfiy deb belgilagan nusxalar olinmaydi.","p3":"Batareyani tejaydi","p3b":"Yopiq turganda bitta protsessor yadrosining taxminan 1 foizini ishlatadi (M1 Pro’da o‘lchangan).","install":"O‘rnatish","i1":"Yuklab olingan faylni oching va Lobera’ni Applications papkasiga torting.","i2":"Applications papkasidan Lobera’ni oching.","i3":"Mac ilovani tekshira olmaganini aytsa, oynani yoping. System Settings → Privacy & Security bo‘limida “Open Anyway”ni bosing. Bu har versiyani o‘rnatganda kerak, chunki ilova hali Apple tekshiruvidan o‘tmagan.","dl":"Yuklab olish","give":"Bo‘riga bir kosa osh oling","giveb":"Lobera bepul. Yoqqan bo‘lsa, rivojlanishiga yordam berishingiz mumkin.","givec":"Yordam berish","lang":"Til"},"ru":{"title":"Lobera – волк в вырезе вашего MacBook","home":"Главная","timer":"Таймер","notes":"Заметки","clipboard":"Буфер обмена","shelf":"Полка файлов","music":"Музыка","pet":"Волк","system":"Система","h1":"В вырезе живёт волк","lead":"Подведите курсор к камере MacBook: таймер, заметки, буфер обмена, файлы и музыка откроются прямо там.","get":"Скачать для Mac","needs":"Версия 1.2.0, 19 MB. macOS 14 или новее, MacBook с чипом Apple. На русском, английском, узбекском, испанском и итальянском.","knows":"Он знает, что происходит","knows2":"Волк меняется вместе с таймером, музыкой и состоянием Mac. Он бегает, танцует и воет. Нажмите на него, и он ответит.","m1":"Таймер идёт","m2":"Последняя минута","m3":"Время плова","m4":"Играет музыка","m5":"Батарея садится","m6":"Заряжается","m7":"Mac перегрелся","m8":"Поздняя ночь","more":"Кормите, играйте, работайте вместе","f1":"Он хочет есть","f1b":"Кормите его и играйте в мяч. Каждый день работы с таймером продлевает вашу серию и повышает его уровень.","f2":"Он следит за нагревом","f2b":"Выберите температуру. Когда Mac нагреется выше, градусы появятся рядом с камерой.","f3":"Он помнит о встречах","f3b":"Предупредит за 5, 10 или 15 минут по календарю вашего Mac.","f4":"Цвет выбираете вы","f4b":"Ледяной, жёлтый, бордовый, зелёный, розовый или фиолетовый.","stays":"Всё остаётся на вашем Mac","p1":"Без регистрации","p1b":"Заметки, файлы, встречи и буфер обмена никуда не отправляются.","p2":"История буфера выключена, пока вы её не включите","p2b":"То, что менеджеры паролей помечают как секретное, пропускается.","p3":"Бережёт батарею","p3b":"В закрытом виде занимает около 1% одного ядра процессора (измерено на M1 Pro).","install":"Установка","i1":"Откройте загруженный файл и перетащите Lobera в «Программы».","i2":"Откройте Lobera из «Программ».","i3":"Если Mac сообщит, что не может проверить приложение, закройте сообщение и нажмите «Всё равно открыть» в «Системных настройках» → «Конфиденциальность и безопасность». Это нужно после установки каждой версии, потому что Apple ещё не проверяла приложение.","dl":"Скачать","give":"Угостите волка пловом","giveb":"Lobera бесплатна. Если она вам нравится, помогите ей расти.","givec":"Поддержать","lang":"Язык"},"es":{"title":"Lobera – un lobo en el notch de tu MacBook","home":"Inicio","timer":"Temporizador","notes":"Notas","clipboard":"Portapapeles","shelf":"Estante de archivos","music":"Música","pet":"Lobo","system":"Sistema","h1":"En tu notch vive un lobo","lead":"Lleva el puntero a la cámara del MacBook: el temporizador, las notas, el portapapeles, los archivos y la música se abren ahí mismo.","get":"Descargar para Mac","needs":"Versión 1.2.0, 19 MB. macOS 14 o posterior, MacBook con chip de Apple. En español, inglés, uzbeko, ruso e italiano.","knows":"Sabe lo que pasa","knows2":"El lobo cambia con tu temporizador, tu música y tu Mac. Corre, baila y aúlla. Haz clic en él y te responde.","m1":"El tiempo corre","m2":"Último minuto","m3":"Hora del plov","m4":"Suena la música","m5":"Batería baja","m6":"Cargando","m7":"El Mac se calienta","m8":"Ya es de noche","more":"Dale de comer, juega y trabaja con él","f1":"Le entra hambre","f1b":"Dale de comer y juega a la pelota. Cada día que trabajas con el temporizador suma a tu racha y a su nivel.","f2":"Vigila el calor","f2b":"Elige una temperatura. Si tu Mac la supera, los grados aparecen junto a la cámara.","f3":"Recuerda las reuniones","f3b":"Te avisa 5, 10 o 15 minutos antes, según el calendario de tu Mac.","f4":"Del color que quieras","f4b":"Hielo, amarillo, burdeos, verde, rosa o morado.","stays":"Todo se queda en tu Mac","p1":"Sin cuenta","p1b":"Las notas, los archivos, las reuniones y las copias no se envían a ningún sitio.","p2":"El historial de copias está apagado hasta que lo actives","p2b":"Lo que los gestores de contraseñas marcan como secreto se omite.","p3":"Gasta poca batería","p3b":"Cerrado usa cerca del 1% de un núcleo del procesador, medido en un M1 Pro.","install":"Instalación","i1":"Abre la descarga y arrastra Lobera a Aplicaciones.","i2":"Abre Lobera desde Aplicaciones.","i3":"Si tu Mac dice que no puede comprobar la app, cierra el mensaje y pulsa «Abrir igualmente» en Ajustes del Sistema → Privacidad y seguridad. Hay que hacerlo al instalar cada versión, porque Apple aún no ha revisado la app.","dl":"Descargar","give":"Invita al lobo a un plov","giveb":"Lobera es gratis. Si te gusta, puedes ayudar a que crezca.","givec":"Apoyar Lobera","lang":"Idioma"},"it":{"title":"Lobera – un lupo nel notch del tuo MacBook","home":"Home","timer":"Timer","notes":"Note","clipboard":"Appunti","shelf":"Ripiano dei file","music":"Musica","pet":"Lupo","system":"Sistema","h1":"Nel tuo notch vive un lupo","lead":"Porta il puntatore sulla fotocamera del MacBook: timer, note, appunti, file e musica si aprono proprio lì.","get":"Scarica per Mac","needs":"Versione 1.2.0, 19 MB. macOS 14 o successivo, MacBook con chip Apple. In italiano, inglese, uzbeko, russo e spagnolo.","knows":"Sa cosa succede","knows2":"Il lupo cambia con il timer, la musica e il Mac. Corre, balla e ulula. Fai clic su di lui e ti risponde.","m1":"Il timer corre","m2":"Ultimo minuto","m3":"È l’ora del plov","m4":"C’è musica","m5":"Batteria scarica","m6":"In carica","m7":"Il Mac scotta","m8":"Notte fonda","more":"Nutrilo, gioca e lavora con lui","f1":"Gli viene fame","f1b":"Dagli da mangiare e gioca a palla. Ogni giorno di lavoro con il timer allunga la tua serie e alza il suo livello.","f2":"Controlla il calore","f2b":"Scegli una temperatura. Se il Mac la supera, i gradi appaiono accanto alla fotocamera.","f3":"Ricorda le riunioni","f3b":"Ti avvisa 5, 10 o 15 minuti prima, dal calendario del Mac.","f4":"Del colore che vuoi","f4b":"Ghiaccio, giallo, bordeaux, verde, rosa o viola.","stays":"Resta tutto sul tuo Mac","p1":"Nessun account","p1b":"Note, file, riunioni e appunti non vengono inviati da nessuna parte.","p2":"La cronologia appunti è spenta finché non la attivi","p2b":"Ciò che i gestori di password segnano come segreto viene saltato.","p3":"Leggero sulla batteria","p3b":"Da chiuso usa circa l’1% di un core del processore, misurato su un M1 Pro.","install":"Installazione","i1":"Apri il file scaricato e trascina Lobera in Applicazioni.","i2":"Apri Lobera da Applicazioni.","i3":"Se il Mac dice di non poter controllare l’app, chiudi il messaggio e fai clic su «Apri comunque» in Impostazioni di Sistema → Privacy e sicurezza. Va fatto dopo ogni nuova versione, perché Apple non ha ancora controllato l’app.","dl":"Scarica","give":"Offri un plov al lupo","giveb":"Lobera è gratis. Se ti piace, puoi aiutarla a crescere.","givec":"Sostieni Lobera","lang":"Lingua"}};
-const root = document.documentElement, menu = document.getElementById("lang"), marked = [...document.querySelectorAll("[data-t]")];
-words.en = { title: document.title, lang: "Language" };
-for (const e of marked) words.en[e.dataset.t] = e.textContent;
-function speak(l) {
-  root.lang = l;
-  for (const b of menu.children) b.setAttribute("aria-pressed", b.lang === l);
-  document.title = words[l].title;
-  menu.setAttribute("aria-label", words[l].lang);
-  for (const e of marked) e.textContent = words[l][e.dataset.t];
-  for (const i of document.querySelectorAll("#panel img")) { i.src = `img/${l}-${i.dataset.page}.avif`; i.alt = "Lobera: " + words[l][i.dataset.page]; }
-}
-const asked = new URLSearchParams(location.search).get("lang");
-speak([asked, ...navigator.languages.map(l => l.slice(0, 2))].find(l => Object.hasOwn(words, l)) || "en");
-menu.onclick = e => { const b = e.target.closest("button"); if (b) speak(b.lang); };
-document.getElementById("tabs").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  for (const x of b.parentNode.children) x.setAttribute("aria-pressed", x === b);
-  for (const i of document.querySelectorAll("#panel img")) i.classList.toggle("on", i.dataset.page === b.dataset.go);
-};
-</script>
+</main>
+<footer><span data-t="name">Lobera is Spanish for a wolf’s den.</span><div class="names"><button lang="en">English</button><button lang="uz">O‘zbekcha</button><button lang="ru">Русский</button><button lang="es">Español</button><button lang="it">Italiano</button></div></footer>
+<script src="words.js"></script>
+<script src="site.js"></script>
 </body>
 </html>
